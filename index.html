@@ -33,6 +33,15 @@
   header .eyebrow{ font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); font-weight:700;}
   header h1{ font-size:26px; color:var(--peacock); margin-top:4px;}
 
+  .tabs{ display:flex; gap:10px; justify-content:center; margin-bottom:18px; }
+  .tab-btn{
+    border:1.5px solid var(--peacock); background:var(--card); color:var(--peacock);
+    font-weight:700; border-radius:14px; padding:9px 20px; font-size:14px; cursor:pointer;
+  }
+  .tab-btn.active{ background:var(--peacock); color:#fff; }
+  .tab-panel{ display:none; }
+  .tab-panel.active{ display:block; }
+
   .card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:16px; }
 
   /* TODAY CARD */
@@ -151,6 +160,13 @@
     <h1>Mala Tracker</h1>
   </header>
 
+  <div class="tabs">
+    <button class="tab-btn active" id="tabMalaBtn" onclick="switchTab('mala')">🧿 Mala</button>
+    <button class="tab-btn" id="tabAartiBtn" onclick="switchTab('aarti')">🪔 Aarti</button>
+  </div>
+
+  <div id="tabMala" class="tab-panel active">
+
   <!-- TODAY -->
   <div class="card">
     <div class="special-badge" id="specialBadge">✨ Special Sadhana Day ✨</div>
@@ -218,6 +234,41 @@
   <div class="gear">
     <button onclick="openSettings()">Edit basic / special targets</button>
   </div>
+
+  </div>
+  <!-- /tabMala -->
+
+  <div id="tabAarti" class="tab-panel">
+
+    <div class="card" style="text-align:center;">
+      <div class="today-date" id="aartiTodayDateLabel"></div>
+      <div style="font-size:15px;font-weight:700;color:var(--peacock);margin-top:10px;" id="aartiTodayStatus"></div>
+      <div style="font-size:11px;color:var(--ink-soft);margin-top:4px;">Tap today's date below to mark it</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat"><div class="n" id="aartiMonthCount">0</div><div class="l">This Month</div></div>
+      <div class="stat flame"><div class="n" id="aartiStreak">0</div><div class="l">Current Streak</div></div>
+    </div>
+
+    <br>
+
+    <div class="card">
+      <div class="cal-header">
+        <button onclick="changeMonth(-1)">‹</button>
+        <div style="text-align:center;">
+          <h3 id="aartiMonthLabel"></h3>
+        </div>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="weekdays">
+        <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+      </div>
+      <div class="days" id="aartiDaysGrid"></div>
+    </div>
+
+  </div>
+  <!-- /tabAarti -->
 
 </div>
 
@@ -288,10 +339,11 @@ function loadData(){
       if(parsed.basicTarget === undefined) parsed.basicTarget = 16;
       if(parsed.specialTarget === undefined) parsed.specialTarget = 24;
       if(parsed.useSpecial === undefined) parsed.useSpecial = false;
+      if(parsed.aarti === undefined) parsed.aarti = {};
       return parsed;
     }
   }catch(e){}
-  return { entries:{}, basicTarget:16, specialTarget:24, useSpecial:false };
+  return { entries:{}, basicTarget:16, specialTarget:24, useSpecial:false, aarti:{} };
 }
 function saveData(){ 
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
@@ -351,10 +403,18 @@ function renderAll(){
   renderToday();
   renderStats();
   renderCalendar();
+  renderAartiTab();
   document.getElementById('targetLabel').textContent = getCurrentTarget();
   document.getElementById('btnBasic').classList.toggle('active', !data.useSpecial);
   document.getElementById('btnSpecial').classList.toggle('active', data.useSpecial);
   document.body.classList.toggle('special-mode', data.useSpecial);
+}
+
+function switchTab(tab){
+  document.getElementById('tabMala').classList.toggle('active', tab==='mala');
+  document.getElementById('tabAarti').classList.toggle('active', tab==='aarti');
+  document.getElementById('tabMalaBtn').classList.toggle('active', tab==='mala');
+  document.getElementById('tabAartiBtn').classList.toggle('active', tab==='aarti');
 }
 
 function setTargetMode(useSpecial){
@@ -374,10 +434,75 @@ function renderToday(){
 
   const list = document.getElementById('todayEntries');
   const arr = data.entries[key] || [];
-  if(arr.length===0){ list.innerHTML = '<div style="text-align:center;padding:6px 0;">No malas logged yet today</div>'; return; }
-  list.innerHTML = arr.map((v,i)=>`
-    <div class="row"><span>${v} malas</span><span class="del" onclick="deleteEntry('${key}',${i})">remove</span></div>
-  `).join('');
+  if(arr.length===0){
+    list.innerHTML = '<div style="text-align:center;padding:6px 0;">No malas logged yet today</div>';
+  } else {
+    list.innerHTML = arr.map((v,i)=>`
+      <div class="row"><span>${v} malas</span><span class="del" onclick="deleteEntry('${key}',${i})">remove</span></div>
+    `).join('');
+  }
+}
+
+/* ---------- Aarti tab ---------- */
+function renderAartiTab(){
+  const now = new Date();
+  const key = todayKey();
+  document.getElementById('aartiTodayDateLabel').textContent = now.toLocaleDateString(undefined,{ weekday:'long', month:'long', day:'numeric'});
+  document.getElementById('aartiTodayStatus').textContent = data.aarti[key] ? '🪔 Attended today' : 'Not marked yet today';
+
+  let streak = 0;
+  let cursor = new Date();
+  if(!data.aarti[dateKey(cursor)]){ cursor.setDate(cursor.getDate()-1); }
+  while(data.aarti[dateKey(cursor)]){
+    streak++;
+    cursor.setDate(cursor.getDate()-1);
+  }
+  document.getElementById('aartiStreak').textContent = streak;
+
+  renderAartiCalendar();
+}
+
+function toggleAartiDay(key){
+  if(key > todayKey()) return; // no marking future dates
+  data.aarti[key] = !data.aarti[key];
+  saveData();
+  renderAll();
+}
+
+function renderAartiCalendar(){
+  const label = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined,{month:'long', year:'numeric'});
+  document.getElementById('aartiMonthLabel').textContent = label;
+
+  const monthPrefix = viewYear+'-'+String(viewMonth+1).padStart(2,'0');
+  let monthCount = 0;
+  Object.keys(data.aarti).forEach(k=>{ if(k.startsWith(monthPrefix) && data.aarti[k]) monthCount++; });
+  document.getElementById('aartiMonthCount').textContent = monthCount;
+
+  const grid = document.getElementById('aartiDaysGrid');
+  grid.innerHTML = '';
+  const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
+  const todK = todayKey();
+
+  for(let i=0;i<firstDow;i++){
+    const empty = document.createElement('div');
+    empty.className='day empty';
+    grid.appendChild(empty);
+  }
+  for(let d=1; d<=daysInMonth; d++){
+    const key = viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const attended = !!data.aarti[key];
+    const isFuture = key > todK;
+
+    const cell = document.createElement('div');
+    cell.className = 'day' + (key===todK?' today':'') + (attended?' full':'') + (isFuture?' future':'');
+    const clickAttr = isFuture ? '' : `onclick="toggleAartiDay('${key}')"`;
+    const content = attended ? '🪔' : d;
+    cell.innerHTML = `<div class="bead" ${clickAttr}>
+        <span class="num" style="${attended?'font-size:16px;':''}">${content}</span>
+      </div>`;
+    grid.appendChild(cell);
+  }
 }
 
 function addMala(n){
@@ -491,6 +616,7 @@ function changeMonth(delta){
   if(viewMonth<0){ viewMonth=11; viewYear--; }
   if(viewMonth>11){ viewMonth=0; viewYear++; }
   renderCalendar();
+  renderAartiTab();
 }
 
 function renderCalendar(){
