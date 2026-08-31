@@ -409,10 +409,8 @@
     <div id="readingModalEntries" class="entrylist"></div>
     <div class="custom-input-row" style="flex-direction:column;">
       <input type="text" id="readingBookInput" placeholder="Book name">
-      <div style="display:flex;gap:8px;">
-        <input type="number" id="readingPagesInput" placeholder="Pages">
-        <input type="number" id="readingMinutesInput" placeholder="Minutes">
-      </div>
+      <input type="number" id="readingPagesInput" placeholder="Pages">
+      <input type="number" id="readingMinutesInput" placeholder="Minutes (optional)">
       <button style="width:100%;" onclick="readingAddEntry()">Add</button>
     </div>
   </div>
@@ -669,6 +667,10 @@ function renderAartiCalendar(){
   }
 }
 
+function formatReadingEntry(e){
+  return e.minutes > 0 ? `${e.pages}p, ${formatDuration(e.minutes)}` : `${e.pages} pages`;
+}
+
 /* ---------- Reading tab ---------- */
 function renderReadingTab(){
   const now = new Date();
@@ -679,12 +681,12 @@ function renderReadingTab(){
   const todayPages = arr.reduce((s,e)=>s+e.pages,0);
   const todayMinutes = arr.reduce((s,e)=>s+e.minutes,0);
   document.getElementById('readingTodaySummary').textContent = arr.length
-    ? `${todayPages} pages · ${formatDuration(todayMinutes)} today`
+    ? (todayMinutes > 0 ? `${todayPages} pages · ${formatDuration(todayMinutes)} today` : `${todayPages} pages today`)
     : 'Nothing logged yet today';
 
   const list = document.getElementById('readingTodayEntries');
   list.innerHTML = arr.map((e,i)=>`
-    <div class="row"><span>${escapeHtml(e.book)} — ${e.pages}p, ${formatDuration(e.minutes)}</span><span class="del" onclick="deleteReadingEntry('${key}',${i})">remove</span></div>
+    <div class="row"><span>${escapeHtml(e.book)} — ${formatReadingEntry(e)}</span><span class="del" onclick="deleteReadingEntry('${key}',${i})">remove</span></div>
   `).join('');
 
   let totalPages = 0, totalMinutes = 0;
@@ -743,14 +745,14 @@ function renderReadingModalEntries(){
   const list = document.getElementById('readingModalEntries');
   if(arr.length===0){ list.innerHTML = '<div style="padding:8px 0;">No reading logged this day</div>'; return; }
   list.innerHTML = arr.map((e,i)=>`
-    <div class="row"><span>${escapeHtml(e.book)} — ${e.pages}p, ${formatDuration(e.minutes)}</span><span class="del" onclick="deleteReadingEntry('${selectedReadingKey}',${i})">remove</span></div>
+    <div class="row"><span>${escapeHtml(e.book)} — ${formatReadingEntry(e)}</span><span class="del" onclick="deleteReadingEntry('${selectedReadingKey}',${i})">remove</span></div>
   `).join('');
 }
 function readingAddEntry(){
   const book = document.getElementById('readingBookInput').value.trim();
   const pages = parseInt(document.getElementById('readingPagesInput').value,10) || 0;
   const minutes = parseInt(document.getElementById('readingMinutesInput').value,10) || 0;
-  if(!book || (pages<=0 && minutes<=0)) return;
+  if(!book || pages<=0) return;
   if(!data.reading[selectedReadingKey]) data.reading[selectedReadingKey] = [];
   data.reading[selectedReadingKey].push({book, pages, minutes});
   saveData();
