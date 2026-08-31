@@ -33,10 +33,11 @@
   header .eyebrow{ font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); font-weight:700;}
   header h1{ font-size:26px; color:var(--peacock); margin-top:4px;}
 
-  .tabs{ display:flex; gap:10px; justify-content:center; margin-bottom:18px; }
+  .tabs{ display:flex; gap:8px; justify-content:center; margin-bottom:18px; flex-wrap:wrap; }
   .tab-btn{
     border:1.5px solid var(--peacock); background:var(--card); color:var(--peacock);
-    font-weight:700; border-radius:14px; padding:9px 20px; font-size:14px; cursor:pointer;
+    font-weight:700; border-radius:14px; padding:8px 14px; font-size:13px; cursor:pointer;
+    white-space:nowrap;
   }
   .tab-btn.active{ background:var(--peacock); color:#fff; }
   .tab-panel{ display:none; }
@@ -47,13 +48,13 @@
   /* TODAY CARD */
   .today-top{ display:flex; justify-content:space-between; align-items:center; }
   .today-date{ font-size:13px; color:var(--ink-soft); }
-  .ring-wrap{ position:relative; width:96px; height:96px; margin:14px auto 6px; }
+  .ring-wrap{ position:relative; width:120px; height:120px; margin:14px auto 6px; }
   .ring-wrap svg{ transform: rotate(-90deg); }
-  .ring-bg{ fill:none; stroke:var(--line); stroke-width:9;}
-  .ring-fg{ fill:none; stroke:var(--gold); stroke-width:9; stroke-linecap:round; transition: stroke-dashoffset .4s ease;}
-  .ring-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-  .ring-center .num{ font-size:26px; font-weight:700; color:var(--peacock); font-family:Georgia,serif;}
-  .ring-center .label{ font-size:10px; color:var(--ink-soft); letter-spacing:1px;}
+  .ring-bg{ fill:none; stroke:var(--line); stroke-width:8;}
+  .ring-fg{ fill:none; stroke:var(--gold); stroke-width:8; stroke-linecap:round; transition: stroke-dashoffset .4s ease;}
+  .ring-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0 14px; }
+  .ring-center .num{ font-size:26px; font-weight:700; color:var(--peacock); font-family:Georgia,serif; line-height:1;}
+  .ring-center .label{ font-size:9px; color:var(--ink-soft); letter-spacing:0.5px; text-align:center; white-space:nowrap;}
 
   .quickrow{ display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap;}
   .qbtn{ border:1.5px solid var(--peacock); background:var(--card); color:var(--peacock); font-weight:700;
@@ -163,6 +164,8 @@
   <div class="tabs">
     <button class="tab-btn active" id="tabMalaBtn" onclick="switchTab('mala')">🧿 Mala</button>
     <button class="tab-btn" id="tabAartiBtn" onclick="switchTab('aarti')">🪔 Aarti</button>
+    <button class="tab-btn" id="tabReadingBtn" onclick="switchTab('reading')">📖 Reading</button>
+    <button class="tab-btn" id="tabListeningBtn" onclick="switchTab('listening')">🎧 Listening</button>
   </div>
 
   <div id="tabMala" class="tab-panel active">
@@ -184,9 +187,9 @@
     </div>
 
     <div class="ring-wrap">
-      <svg width="96" height="96">
-        <circle class="ring-bg" cx="48" cy="48" r="40"></circle>
-        <circle class="ring-fg" id="ringFg" cx="48" cy="48" r="40" stroke-dasharray="251" stroke-dashoffset="251"></circle>
+      <svg width="120" height="120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+        <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="327"></circle>
       </svg>
       <div class="ring-center">
         <div class="num" id="todayTotal">0</div>
@@ -270,6 +273,88 @@
   </div>
   <!-- /tabAarti -->
 
+  <div id="tabReading" class="tab-panel">
+
+    <div class="card">
+      <div class="today-date" id="readingTodayDateLabel"></div>
+      <div style="font-size:15px;font-weight:700;color:var(--peacock);margin-top:8px;" id="readingTodaySummary"></div>
+      <div class="entrylist" id="readingTodayEntries"></div>
+      <div style="font-size:11px;color:var(--ink-soft);text-align:center;margin-top:8px;">Tap today's date below to add a book</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat"><div class="n" id="readingTotalPages">0</div><div class="l">Total Pages</div></div>
+      <div class="stat"><div class="n" id="readingTotalTime">0m</div><div class="l">Total Time</div></div>
+      <div class="stat flame"><div class="n" id="readingStreak">0</div><div class="l">Current Streak</div></div>
+      <div class="stat"><div class="n" id="readingBestStreak">0</div><div class="l">Best Streak</div></div>
+    </div>
+
+    <br>
+
+    <div class="card">
+      <div class="cal-header">
+        <button onclick="changeMonth(-1)">‹</button>
+        <div style="text-align:center;">
+          <h3 id="readingMonthLabel"></h3>
+        </div>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="weekdays">
+        <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+      </div>
+      <div class="days" id="readingDaysGrid"></div>
+    </div>
+
+  </div>
+  <!-- /tabReading -->
+
+  <div id="tabListening" class="tab-panel">
+
+    <div class="card">
+      <div class="today-date" id="listeningTodayDateLabel"></div>
+      <div style="font-size:15px;font-weight:700;color:var(--peacock);margin-top:8px;" id="listeningTodaySummary"></div>
+      <div class="entrylist" id="listeningTodayEntries"></div>
+      <div style="font-size:11px;color:var(--ink-soft);text-align:center;margin-top:8px;">Tap today's date below to add a session</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat"><div class="n" id="listeningTotalTime">0m</div><div class="l">Total Time</div></div>
+      <div class="stat"><div class="n" id="listeningTotalSessions">0</div><div class="l">Total Sessions</div></div>
+      <div class="stat flame"><div class="n" id="listeningStreak">0</div><div class="l">Current Streak</div></div>
+      <div class="stat"><div class="n" id="listeningBestStreak">0</div><div class="l">Best Streak</div></div>
+    </div>
+
+    <br>
+
+    <div class="card">
+      <div class="cal-header">
+        <button onclick="changeMonth(-1)">‹</button>
+        <div style="text-align:center;">
+          <h3 id="listeningMonthLabel"></h3>
+        </div>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="weekdays">
+        <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+      </div>
+      <div class="days" id="listeningDaysGrid"></div>
+    </div>
+
+  </div>
+  <!-- /tabListening -->
+
+  <div class="card" style="text-align:center;">
+    <div style="font-size:13px;font-weight:700;color:var(--peacock);">💾 Backup Your Data</div>
+    <div style="font-size:11px;color:var(--ink-soft);margin-top:4px;">
+      Save a backup file before switching phones, then import it on the new one.
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="qbtn" style="flex:1;" onclick="exportData()">Export Backup</button>
+      <button class="qbtn custom" style="flex:1;" onclick="document.getElementById('importFileInput').click()">Import Backup</button>
+    </div>
+    <input type="file" id="importFileInput" accept="application/json" style="display:none;" onchange="importData(event)">
+  </div>
+
 </div>
 
 <!-- Day detail modal -->
@@ -316,6 +401,37 @@
   </div>
 </div>
 
+<!-- Reading entry modal -->
+<div class="modal-bg" id="readingModal">
+  <div class="modal">
+    <span class="close" onclick="closeModal('readingModal')">✕</span>
+    <h3 id="readingModalDateLabel"></h3>
+    <div id="readingModalEntries" class="entrylist"></div>
+    <div class="custom-input-row" style="flex-direction:column;">
+      <input type="text" id="readingBookInput" placeholder="Book name">
+      <div style="display:flex;gap:8px;">
+        <input type="number" id="readingPagesInput" placeholder="Pages">
+        <input type="number" id="readingMinutesInput" placeholder="Minutes">
+      </div>
+      <button style="width:100%;" onclick="readingAddEntry()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Listening entry modal -->
+<div class="modal-bg" id="listeningModal">
+  <div class="modal">
+    <span class="close" onclick="closeModal('listeningModal')">✕</span>
+    <h3 id="listeningModalDateLabel"></h3>
+    <div id="listeningModalEntries" class="entrylist"></div>
+    <div class="custom-input-row" style="flex-direction:column;">
+      <input type="text" id="listeningTitleInput" placeholder="What did you listen to?">
+      <input type="number" id="listeningMinutesInput" placeholder="Minutes">
+      <button style="width:100%;" onclick="listeningAddEntry()">Add</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ---------- Storage ---------- */
 // Note: uses localStorage so data survives closing the app.
@@ -340,10 +456,12 @@ function loadData(){
       if(parsed.specialTarget === undefined) parsed.specialTarget = 24;
       if(parsed.useSpecial === undefined) parsed.useSpecial = false;
       if(parsed.aarti === undefined) parsed.aarti = {};
+      if(parsed.reading === undefined) parsed.reading = {};
+      if(parsed.listening === undefined) parsed.listening = {};
       return parsed;
     }
   }catch(e){}
-  return { entries:{}, basicTarget:16, specialTarget:24, useSpecial:false, aarti:{} };
+  return { entries:{}, basicTarget:16, specialTarget:24, useSpecial:false, aarti:{}, reading:{}, listening:{} };
 }
 function saveData(){ 
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
@@ -353,6 +471,8 @@ function getCurrentTarget(){ return data.useSpecial ? data.specialTarget : data.
 let data = loadData();
 let viewYear, viewMonth; // month is 0-indexed
 let selectedDateKey = null;
+let selectedReadingKey = null;
+let selectedListeningKey = null;
 let currentDayKey = null; // tracks which real-world day the UI is currently rendered for
 
 /* ---------- Date helpers ---------- */
@@ -364,6 +484,44 @@ function dayTotal(key){
   const arr = data.entries[key];
   if(!arr || !arr.length) return 0;
   return arr.reduce((a,b)=>a+b,0);
+}
+function formatDuration(mins){
+  mins = mins || 0;
+  const h = Math.floor(mins/60);
+  const m = mins % 60;
+  return h>0 ? `${h}h ${m}m` : `${m}m`;
+}
+function escapeHtml(s){
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+function hasEntries(dataObj, key){
+  return !!(dataObj[key] && dataObj[key].length>0);
+}
+function computeActivityStreak(dataObj){
+  let streak = 0;
+  let cursor = new Date();
+  if(!hasEntries(dataObj, dateKey(cursor))){ cursor.setDate(cursor.getDate()-1); }
+  while(hasEntries(dataObj, dateKey(cursor))){
+    streak++;
+    cursor.setDate(cursor.getDate()-1);
+  }
+  return streak;
+}
+function computeActivityBestStreak(dataObj, currentStreak){
+  const keys = Object.keys(dataObj).filter(k=>hasEntries(dataObj,k)).sort();
+  let best = 0, run = 0, prev = null;
+  keys.forEach(k=>{
+    const d = new Date(k+'T00:00:00');
+    if(prev){
+      const diff = Math.round((d-prev)/86400000);
+      run = diff===1 ? run+1 : 1;
+    } else { run = 1; }
+    best = Math.max(best, run);
+    prev = d;
+  });
+  return Math.max(best, currentStreak);
 }
 
 /* ---------- Init ---------- */
@@ -404,6 +562,8 @@ function renderAll(){
   renderStats();
   renderCalendar();
   renderAartiTab();
+  renderReadingTab();
+  renderListeningTab();
   document.getElementById('targetLabel').textContent = getCurrentTarget();
   document.getElementById('btnBasic').classList.toggle('active', !data.useSpecial);
   document.getElementById('btnSpecial').classList.toggle('active', data.useSpecial);
@@ -413,8 +573,12 @@ function renderAll(){
 function switchTab(tab){
   document.getElementById('tabMala').classList.toggle('active', tab==='mala');
   document.getElementById('tabAarti').classList.toggle('active', tab==='aarti');
+  document.getElementById('tabReading').classList.toggle('active', tab==='reading');
+  document.getElementById('tabListening').classList.toggle('active', tab==='listening');
   document.getElementById('tabMalaBtn').classList.toggle('active', tab==='mala');
   document.getElementById('tabAartiBtn').classList.toggle('active', tab==='aarti');
+  document.getElementById('tabReadingBtn').classList.toggle('active', tab==='reading');
+  document.getElementById('tabListeningBtn').classList.toggle('active', tab==='listening');
 }
 
 function setTargetMode(useSpecial){
@@ -429,7 +593,7 @@ function renderToday(){
   const total = dayTotal(key);
   document.getElementById('todayTotal').textContent = total;
   const pct = Math.min(1, total/getCurrentTarget());
-  const circumference = 251; // 2*pi*40
+  const circumference = 327; // 2*pi*52
   document.getElementById('ringFg').setAttribute('stroke-dashoffset', circumference*(1-pct));
 
   const list = document.getElementById('todayEntries');
@@ -503,6 +667,200 @@ function renderAartiCalendar(){
       </div>`;
     grid.appendChild(cell);
   }
+}
+
+/* ---------- Reading tab ---------- */
+function renderReadingTab(){
+  const now = new Date();
+  const key = todayKey();
+  document.getElementById('readingTodayDateLabel').textContent = now.toLocaleDateString(undefined,{ weekday:'long', month:'long', day:'numeric'});
+
+  const arr = data.reading[key] || [];
+  const todayPages = arr.reduce((s,e)=>s+e.pages,0);
+  const todayMinutes = arr.reduce((s,e)=>s+e.minutes,0);
+  document.getElementById('readingTodaySummary').textContent = arr.length
+    ? `${todayPages} pages · ${formatDuration(todayMinutes)} today`
+    : 'Nothing logged yet today';
+
+  const list = document.getElementById('readingTodayEntries');
+  list.innerHTML = arr.map((e,i)=>`
+    <div class="row"><span>${escapeHtml(e.book)} — ${e.pages}p, ${formatDuration(e.minutes)}</span><span class="del" onclick="deleteReadingEntry('${key}',${i})">remove</span></div>
+  `).join('');
+
+  let totalPages = 0, totalMinutes = 0;
+  Object.values(data.reading).forEach(dayArr => dayArr.forEach(e=>{ totalPages += e.pages; totalMinutes += e.minutes; }));
+  document.getElementById('readingTotalPages').textContent = totalPages;
+  document.getElementById('readingTotalTime').textContent = formatDuration(totalMinutes);
+
+  const streak = computeActivityStreak(data.reading);
+  document.getElementById('readingStreak').textContent = streak;
+  document.getElementById('readingBestStreak').textContent = computeActivityBestStreak(data.reading, streak);
+
+  renderReadingCalendar();
+}
+
+function renderReadingCalendar(){
+  const label = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined,{month:'long', year:'numeric'});
+  document.getElementById('readingMonthLabel').textContent = label;
+
+  const grid = document.getElementById('readingDaysGrid');
+  grid.innerHTML = '';
+  const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
+  const todK = todayKey();
+
+  for(let i=0;i<firstDow;i++){
+    const empty = document.createElement('div');
+    empty.className='day empty';
+    grid.appendChild(empty);
+  }
+  for(let d=1; d<=daysInMonth; d++){
+    const key = viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const active = hasEntries(data.reading, key);
+    const isFuture = key > todK;
+
+    const cell = document.createElement('div');
+    cell.className = 'day' + (key===todK?' today':'') + (active?' full':'') + (isFuture?' future':'');
+    const clickAttr = isFuture ? '' : `onclick="openReadingModal('${key}')"`;
+    cell.innerHTML = `<div class="bead" ${clickAttr}><span class="num">${d}</span></div>`;
+    grid.appendChild(cell);
+  }
+}
+
+function openReadingModal(key){
+  if(key > todayKey()) return;
+  selectedReadingKey = key;
+  const d = new Date(key+'T00:00:00');
+  document.getElementById('readingModalDateLabel').textContent = d.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric', year:'numeric'});
+  renderReadingModalEntries();
+  document.getElementById('readingBookInput').value='';
+  document.getElementById('readingPagesInput').value='';
+  document.getElementById('readingMinutesInput').value='';
+  showModal('readingModal');
+}
+function renderReadingModalEntries(){
+  const arr = data.reading[selectedReadingKey] || [];
+  const list = document.getElementById('readingModalEntries');
+  if(arr.length===0){ list.innerHTML = '<div style="padding:8px 0;">No reading logged this day</div>'; return; }
+  list.innerHTML = arr.map((e,i)=>`
+    <div class="row"><span>${escapeHtml(e.book)} — ${e.pages}p, ${formatDuration(e.minutes)}</span><span class="del" onclick="deleteReadingEntry('${selectedReadingKey}',${i})">remove</span></div>
+  `).join('');
+}
+function readingAddEntry(){
+  const book = document.getElementById('readingBookInput').value.trim();
+  const pages = parseInt(document.getElementById('readingPagesInput').value,10) || 0;
+  const minutes = parseInt(document.getElementById('readingMinutesInput').value,10) || 0;
+  if(!book || (pages<=0 && minutes<=0)) return;
+  if(!data.reading[selectedReadingKey]) data.reading[selectedReadingKey] = [];
+  data.reading[selectedReadingKey].push({book, pages, minutes});
+  saveData();
+  renderAll();
+  document.getElementById('readingBookInput').value='';
+  document.getElementById('readingPagesInput').value='';
+  document.getElementById('readingMinutesInput').value='';
+  renderReadingModalEntries();
+}
+function deleteReadingEntry(key, idx){
+  data.reading[key].splice(idx,1);
+  if(data.reading[key].length===0) delete data.reading[key];
+  saveData();
+  renderAll();
+  if(document.getElementById('readingModal').classList.contains('show')) renderReadingModalEntries();
+}
+
+/* ---------- Listening tab ---------- */
+function renderListeningTab(){
+  const now = new Date();
+  const key = todayKey();
+  document.getElementById('listeningTodayDateLabel').textContent = now.toLocaleDateString(undefined,{ weekday:'long', month:'long', day:'numeric'});
+
+  const arr = data.listening[key] || [];
+  const todayMinutes = arr.reduce((s,e)=>s+e.minutes,0);
+  document.getElementById('listeningTodaySummary').textContent = arr.length
+    ? `${formatDuration(todayMinutes)} today`
+    : 'Nothing logged yet today';
+
+  const list = document.getElementById('listeningTodayEntries');
+  list.innerHTML = arr.map((e,i)=>`
+    <div class="row"><span>${escapeHtml(e.title)} — ${formatDuration(e.minutes)}</span><span class="del" onclick="deleteListeningEntry('${key}',${i})">remove</span></div>
+  `).join('');
+
+  let totalMinutes = 0, totalSessions = 0;
+  Object.values(data.listening).forEach(dayArr => dayArr.forEach(e=>{ totalMinutes += e.minutes; totalSessions++; }));
+  document.getElementById('listeningTotalTime').textContent = formatDuration(totalMinutes);
+  document.getElementById('listeningTotalSessions').textContent = totalSessions;
+
+  const streak = computeActivityStreak(data.listening);
+  document.getElementById('listeningStreak').textContent = streak;
+  document.getElementById('listeningBestStreak').textContent = computeActivityBestStreak(data.listening, streak);
+
+  renderListeningCalendar();
+}
+
+function renderListeningCalendar(){
+  const label = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined,{month:'long', year:'numeric'});
+  document.getElementById('listeningMonthLabel').textContent = label;
+
+  const grid = document.getElementById('listeningDaysGrid');
+  grid.innerHTML = '';
+  const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
+  const todK = todayKey();
+
+  for(let i=0;i<firstDow;i++){
+    const empty = document.createElement('div');
+    empty.className='day empty';
+    grid.appendChild(empty);
+  }
+  for(let d=1; d<=daysInMonth; d++){
+    const key = viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const active = hasEntries(data.listening, key);
+    const isFuture = key > todK;
+
+    const cell = document.createElement('div');
+    cell.className = 'day' + (key===todK?' today':'') + (active?' full':'') + (isFuture?' future':'');
+    const clickAttr = isFuture ? '' : `onclick="openListeningModal('${key}')"`;
+    cell.innerHTML = `<div class="bead" ${clickAttr}><span class="num">${d}</span></div>`;
+    grid.appendChild(cell);
+  }
+}
+
+function openListeningModal(key){
+  if(key > todayKey()) return;
+  selectedListeningKey = key;
+  const d = new Date(key+'T00:00:00');
+  document.getElementById('listeningModalDateLabel').textContent = d.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric', year:'numeric'});
+  renderListeningModalEntries();
+  document.getElementById('listeningTitleInput').value='';
+  document.getElementById('listeningMinutesInput').value='';
+  showModal('listeningModal');
+}
+function renderListeningModalEntries(){
+  const arr = data.listening[selectedListeningKey] || [];
+  const list = document.getElementById('listeningModalEntries');
+  if(arr.length===0){ list.innerHTML = '<div style="padding:8px 0;">Nothing logged this day</div>'; return; }
+  list.innerHTML = arr.map((e,i)=>`
+    <div class="row"><span>${escapeHtml(e.title)} — ${formatDuration(e.minutes)}</span><span class="del" onclick="deleteListeningEntry('${selectedListeningKey}',${i})">remove</span></div>
+  `).join('');
+}
+function listeningAddEntry(){
+  const title = document.getElementById('listeningTitleInput').value.trim();
+  const minutes = parseInt(document.getElementById('listeningMinutesInput').value,10) || 0;
+  if(!title || minutes<=0) return;
+  if(!data.listening[selectedListeningKey]) data.listening[selectedListeningKey] = [];
+  data.listening[selectedListeningKey].push({title, minutes});
+  saveData();
+  renderAll();
+  document.getElementById('listeningTitleInput').value='';
+  document.getElementById('listeningMinutesInput').value='';
+  renderListeningModalEntries();
+}
+function deleteListeningEntry(key, idx){
+  data.listening[key].splice(idx,1);
+  if(data.listening[key].length===0) delete data.listening[key];
+  saveData();
+  renderAll();
+  if(document.getElementById('listeningModal').classList.contains('show')) renderListeningModalEntries();
 }
 
 function addMala(n){
@@ -617,6 +975,8 @@ function changeMonth(delta){
   if(viewMonth>11){ viewMonth=0; viewYear++; }
   renderCalendar();
   renderAartiTab();
+  renderReadingTab();
+  renderListeningTab();
 }
 
 function renderCalendar(){
@@ -742,6 +1102,54 @@ function celebrate(){
       el.addEventListener('animationend', ()=> el.remove());
     }, i*60);
   }
+}
+
+/* ---------- Backup / Restore ---------- */
+function exportData(){
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = todayKey();
+  a.href = url;
+  a.download = `mala-tracker-backup-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      const imported = JSON.parse(e.target.result);
+      if(typeof imported !== 'object' || imported === null){
+        alert('This file doesn\'t look like a valid backup.');
+        return;
+      }
+      const proceed = confirm('This will replace all current data on this device with the backup file. Continue?');
+      if(!proceed) return;
+
+      data = {
+        entries: imported.entries || {},
+        basicTarget: imported.basicTarget || 16,
+        specialTarget: imported.specialTarget || 24,
+        useSpecial: !!imported.useSpecial,
+        aarti: imported.aarti || {},
+        reading: imported.reading || {},
+        listening: imported.listening || {}
+      };
+      saveData();
+      renderAll();
+      alert('Backup restored successfully.');
+    }catch(err){
+      alert('Could not read this file — make sure it\'s an exported Mala Tracker backup.');
+    }
+    event.target.value = ''; // reset so the same file can be re-selected later if needed
+  };
+  reader.readAsText(file);
 }
 
 init();
