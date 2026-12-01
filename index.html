@@ -1,1167 +1,659 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Mala Tracker</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1F3A5F">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#f9f9ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block">
 <style>
-  :root{
-    --bg: #FAF6EC;
-    --ink: #2B2418;
-    --ink-soft: #6b5f4d;
-    --peacock: #1F3A5F;
-    --peacock-soft: #33517c;
-    --gold: #C9932E;
-    --gold-glow: rgba(201,147,46,0.45);
-    --green: #4A7856;
-    --card: #FFFFFF;
-    --line: #E7DFCE;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
-    -webkit-tap-highlight-color: transparent;
-    padding-bottom:40px;
-  }
-  h1,h2,h3{ font-family: Georgia, 'Iowan Old Style', serif; font-weight:600; margin:0; }
-  .wrap{ max-width:480px; margin:0 auto; padding:20px 16px; }
+/* Material 3 tonal-spot scheme generated from the Peacock seed #1F3A5F with Google's material-color-utilities.
+   Gold is the app's #C9932E harmonized to the seed. Dark values follow the phone's dark theme. */
+:root{
+  --primary:#3e5f90; --on-primary:#ffffff; --primary-container:#d5e3ff; --on-primary-container:#244777; --secondary:#555f71; --secondary-container:#d9e3f8; --on-secondary-container:#3d4758; --tertiary:#6e5676; --tertiary-container:#f8d8fe; --on-tertiary-container:#553e5d; --surface:#f9f9ff; --surface-container-lowest:#ffffff; --surface-container-low:#f3f3fa; --surface-container:#ededf4; --surface-container-high:#e7e8ee; --surface-container-highest:#e1e2e9; --on-surface:#191c20; --on-surface-variant:#43474e; --outline:#74777f; --outline-variant:#c4c6cf; --inverse-surface:#2e3035; --inverse-on-surface:#f0f0f7; --inverse-primary:#a7c8ff; --error:#ba1a1a; --gold:#f8a753; --on-gold:#3b1f00; --gold-container:#ffdcbe; --on-gold-container:#2d1600; --gold-strong:#9b5b05;
+  --sig:#A8844C;
+  --font:"Google Sans Flex","Google Sans",Roboto,system-ui,sans-serif;
+  --sig-font:"Cormorant Garamond","Cormorant",Georgia,serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --primary:#a7c8ff; --on-primary:#03305f; --primary-container:#244777; --on-primary-container:#d5e3ff; --secondary:#bdc7dc; --secondary-container:#3d4758; --on-secondary-container:#d9e3f8; --tertiary:#dbbde2; --tertiary-container:#553e5d; --on-tertiary-container:#f8d8fe; --surface:#111318; --surface-container-lowest:#0c0e13; --surface-container-low:#191c20; --surface-container:#1d2024; --surface-container-high:#282a2f; --surface-container-highest:#32353a; --on-surface:#e1e2e9; --on-surface-variant:#c4c6cf; --outline:#8e9199; --outline-variant:#43474e; --inverse-surface:#e1e2e9; --inverse-on-surface:#2e3035; --inverse-primary:#3e5f90; --error:#ffb4ab; --gold:#f8a753; --on-gold:#3b1f00; --gold-container:#6a3c00; --on-gold-container:#ffdcbe; --gold-strong:#ffb871;
+  --sig:#C9A66B;
+  color-scheme: dark;
+} }
+*{ box-sizing:border-box; }
+html,body{ height:100%; margin:0; }
+body{ background:var(--surface); color:var(--on-surface); font-family:var(--font); font-size:14px; line-height:20px;
+  -webkit-tap-highlight-color:transparent; overflow:hidden; transition:background-color .3s; }
+button{ font:inherit; color:inherit; border:0; background:none; cursor:pointer; padding:0; }
+button:focus-visible, input:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+.ms{ font-family:"Material Symbols Rounded"; font-weight:normal; font-style:normal; font-size:24px; line-height:1;
+  letter-spacing:normal; text-transform:none; display:inline-block; white-space:nowrap; direction:ltr;
+  font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; -webkit-font-smoothing:antialiased; user-select:none; }
+.ms.fill{ font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
+.num{ font-variant-numeric:tabular-nums; }
 
-  header{ text-align:center; margin-bottom:20px; }
-  header .eyebrow{ font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); font-weight:700;}
-  header h1{ font-size:26px; color:var(--peacock); margin-top:4px;}
+.app{ position:relative; height:100%; display:flex; flex-direction:column; overflow:hidden; }
 
-  .tabs{ display:flex; gap:8px; justify-content:center; margin-bottom:18px; flex-wrap:wrap; }
-  .tab-btn{
-    border:1.5px solid var(--peacock); background:var(--card); color:var(--peacock);
-    font-weight:700; border-radius:14px; padding:8px 14px; font-size:13px; cursor:pointer;
-    white-space:nowrap;
-  }
-  .tab-btn.active{ background:var(--peacock); color:#fff; }
-  .tab-panel{ display:none; }
-  .tab-panel.active{ display:block; }
+/* Top app bar */
+.topbar{ flex:none; padding:calc(10px + env(safe-area-inset-top, 0px)) 4px 10px 16px; display:flex; align-items:center; gap:12px; background:var(--surface);
+  transition:background-color .2s; z-index:3; }
+.topbar.scrolled{ background:var(--surface-container); }
+.topbar .titles{ flex:1; min-width:0; }
+.logo{ flex:none; width:44px; height:44px; border-radius:14px; background:var(--primary); display:grid; place-items:center; position:relative; }
+.logo::before{ content:""; position:absolute; inset:6px; border-radius:50%; border:2px solid var(--gold); }
+.logo span{ position:relative; font-family:Georgia,"Noto Serif Devanagari",serif; font-size:21px; line-height:1; color:var(--gold); margin-top:2px; }
+.eyebrow{ font-size:12px; line-height:16px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:var(--gold-strong); }
+.topbar h1{ margin:0; font-size:26px; line-height:32px; font-weight:700; letter-spacing:-.4px; color:var(--primary); }
+.topbar h1 em{ font-style:normal; font-weight:500; color:var(--gold-strong); }
+.topbar .name{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.sig{ font-family:var(--sig-font); font-style:italic; font-weight:600; font-size:17px; line-height:1; color:var(--sig); white-space:nowrap; }
+.about{ text-align:center; padding:8px 0 4px; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.seal{ width:64px; height:64px; border-radius:50%; display:grid; place-items:center; border:2px solid var(--sig); color:var(--sig);
+  font-family:var(--sig-font); font-style:italic; font-weight:600; font-size:34px; margin-bottom:4px; }
+.about .sig{ font-size:22px; }
+.about .ver{ font-size:12px; color:var(--on-surface-variant); margin-top:6px; }
+.actions{ display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }
+button, .bead{ touch-action:manipulation; }
+.icon-btn{ width:48px; height:48px; border-radius:50%; display:grid; place-items:center; color:var(--on-surface-variant); }
+.icon-btn:hover{ background:color-mix(in srgb, var(--on-surface) 8%, transparent); }
+.icon-btn.sm{ width:40px; height:40px; }
 
-  .card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:16px; }
+main{ flex:1; overflow-y:auto; overflow-x:hidden; padding:4px 16px 104px; scrollbar-width:none; }
+main::-webkit-scrollbar{ display:none; }
+.panel{ display:none; flex-direction:column; gap:12px; }
+.panel.on{ display:flex; animation:fadeUp .28s cubic-bezier(.2,0,0,1); }
+@keyframes fadeUp{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none; } }
 
-  /* TODAY CARD */
-  .today-top{ display:flex; justify-content:space-between; align-items:center; }
-  .today-date{ font-size:13px; color:var(--ink-soft); }
-  .ring-wrap{ position:relative; width:120px; height:120px; margin:14px auto 6px; }
-  .ring-wrap svg{ transform: rotate(-90deg); }
-  .ring-bg{ fill:none; stroke:var(--line); stroke-width:8;}
-  .ring-fg{ fill:none; stroke:var(--gold); stroke-width:8; stroke-linecap:round; transition: stroke-dashoffset .4s ease;}
-  .ring-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0 14px; }
-  .ring-center .num{ font-size:26px; font-weight:700; color:var(--peacock); font-family:Georgia,serif; line-height:1;}
-  .ring-center .label{ font-size:9px; color:var(--ink-soft); letter-spacing:0.5px; text-align:center; white-space:nowrap;}
+.card{ background:var(--surface-container-low); border-radius:24px; padding:16px; }
+.card.hi{ background:var(--surface-container); }
+.muted{ color:var(--on-surface-variant); }
+.label-l{ font-size:14px; line-height:20px; font-weight:500; }
+.label-m{ font-size:12px; line-height:16px; font-weight:500; letter-spacing:.3px; }
+.title-l{ font-size:22px; line-height:28px; font-weight:500; }
+.title-m{ font-size:16px; line-height:24px; font-weight:500; letter-spacing:.1px; }
+.body-s{ font-size:12px; line-height:16px; }
 
-  .quickrow{ display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap;}
-  .qbtn{ border:1.5px solid var(--peacock); background:var(--card); color:var(--peacock); font-weight:700;
-    border-radius:12px; padding:9px 14px; font-size:14px; cursor:pointer;}
-  .qbtn:active{ background:var(--peacock); color:#fff; }
-  .qbtn.custom{ border-color:var(--gold); color:var(--gold); }
+/* Hero */
+.hero{ background:var(--primary-container); color:var(--on-primary-container); border-radius:28px; padding:16px 16px 18px;
+  display:flex; flex-direction:column; gap:14px; transition:background-color .3s; }
+.hero.special{ background:var(--gold-container); color:var(--on-gold-container); }
+.hero-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.special-chip{ display:none; align-items:center; gap:4px; height:28px; padding:0 10px 0 8px; border-radius:8px;
+  background:color-mix(in srgb, var(--on-gold-container) 10%, transparent); font-size:12px; font-weight:500; }
+.special-chip .ms{ font-size:16px; }
+.hero.special .special-chip{ display:inline-flex; }
 
-  .entrylist{ margin-top:12px; font-size:13px; color:var(--ink-soft); }
-  .entrylist .row{ display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--line);}
-  .entrylist .del{ color:#b64b3a; cursor:pointer; font-weight:700; padding-left:10px;}
+.seg{ display:flex; height:40px; border:1px solid var(--outline); border-radius:20px; overflow:hidden; }
+.seg button{ flex:1; display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; font-weight:500;
+  color:var(--on-surface); border-left:1px solid var(--outline); transition:background-color .2s; }
+.seg button:first-child{ border-left:0; }
+.seg button .ms{ font-size:18px; display:none; }
+.seg button.on{ background:var(--secondary-container); color:var(--on-secondary-container); }
+.seg button.on .ms{ display:inline-block; }
+.hero .seg{ border-color:color-mix(in srgb, currentColor 45%, transparent); }
+.hero .seg button{ color:inherit; border-color:color-mix(in srgb, currentColor 45%, transparent); }
+.hero .seg button.on{ background:var(--surface-container-lowest); color:var(--on-surface); }
 
-  /* STATS */
-  .stats-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
-  .stat{ text-align:center; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 4px;}
-  .stat .n{ font-size:20px; font-weight:700; color:var(--peacock); font-family:Georgia,serif;}
-  .stat .l{ font-size:10px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.5px; margin-top:2px;}
-  .stat.flame .n{ color:var(--gold); }
+.ring{ position:relative; width:188px; height:188px; margin:2px auto 0; }
+.ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+.ring circle{ fill:none; stroke-width:14; stroke-linecap:round; transition:stroke-dasharray .5s cubic-bezier(.2,0,0,1), stroke-dashoffset .5s cubic-bezier(.2,0,0,1); }
+.ring .track{ stroke:color-mix(in srgb, var(--primary) 22%, transparent); }
+.ring .ind{ stroke:var(--primary); }
+.hero.special .ring .track{ stroke:color-mix(in srgb, var(--gold-strong) 22%, transparent); }
+.hero.special .ring .ind{ stroke:var(--gold-strong); }
+.ring-c{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.ring-num{ font-size:57px; line-height:60px; font-weight:400; letter-spacing:-1px; }
+.ring-of{ font-size:14px; font-weight:500; opacity:.8; }
+.ring-sub{ text-align:center; font-size:14px; font-weight:500; margin-top:-4px; }
 
-  /* CALENDAR */
-  .cal-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
-  .cal-header button{ background:none; border:none; font-size:18px; color:var(--peacock); cursor:pointer; padding:4px 10px;}
-  .cal-header h3{ font-size:16px; color:var(--peacock);}
-  .weekdays{ display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:10px; color:var(--ink-soft); margin-bottom:6px; text-transform:uppercase;}
-  .days{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
-  .day{ position:relative; aspect-ratio:1; }
-  .day .bead{
-    width:100%; height:100%; border-radius:50%;
-    border:1.5px solid var(--line);
-    background: var(--card);
-    display:flex; align-items:center; justify-content:center;
-    font-size:11px; color:var(--ink-soft); cursor:pointer;
-    overflow:hidden; position:relative;
-  }
-  .day .bead .fill{ position:absolute; bottom:0; left:0; right:0; background:var(--green); opacity:0.85; transition:height .3s ease;}
-  .day .bead .num{ position:relative; z-index:2; }
-  .day.full .bead{ background:var(--gold); border-color:var(--gold); box-shadow:0 0 10px var(--gold-glow); color:#fff; font-weight:700;}
-  .day.today .bead{ outline:2px solid var(--peacock); outline-offset:2px; }
-  .day.empty{ visibility:hidden; }
-  .day.future .bead{ cursor:default; opacity:0.35; background:var(--bg); }
+.btn-group{ display:grid; grid-template-columns:1fr 1fr 1fr 56px; gap:8px; }
+.btn{ height:56px; border-radius:16px; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  font-size:16px; font-weight:500; transition:border-radius .2s cubic-bezier(.2,0,0,1), background-color .2s; }
+.btn:active{ border-radius:10px; }
+.btn.filled{ background:var(--primary); color:var(--on-primary); }
+.btn.tonal{ background:var(--surface-container-lowest); color:var(--on-surface); }
+.hero .btn.filled{ background:var(--primary); color:var(--on-primary); }
+.hero.special .btn.filled{ background:var(--gold-strong); color:var(--surface-container-lowest); }
+.btn.outlined{ border:1px solid var(--outline); color:var(--primary); background:transparent; }
+.hero .btn.outlined{ border-color:color-mix(in srgb, currentColor 45%, transparent); color:inherit; }
+.btn.sm{ height:40px; border-radius:20px; padding:0 20px; font-size:14px; }
+.btn.text{ height:40px; padding:0 12px; border-radius:20px; color:var(--primary); font-size:14px; }
 
-  .target-toggle{ display:inline-flex; border:1px solid var(--line); border-radius:20px; overflow:hidden; }
-  .toggle-btn{ border:none; background:var(--card); color:var(--ink-soft); font-size:11px; font-weight:700;
-    padding:5px 12px; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px; }
-  .toggle-btn.active{ background:var(--peacock); color:#fff; }
-  .toggle-btn.special.active{ background:var(--gold); }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.chip{ height:32px; display:inline-flex; align-items:center; gap:2px; padding:0 4px 0 12px; border-radius:8px;
+  border:1px solid color-mix(in srgb, currentColor 35%, transparent); font-size:14px; font-weight:500; }
+.chip button{ width:24px; height:24px; border-radius:50%; display:grid; place-items:center; }
+.chip button .ms{ font-size:18px; }
+.chip.assist{ padding:0 12px 0 8px; gap:6px; border-color:var(--outline-variant); color:var(--on-surface); }
+.chip.assist .ms{ font-size:18px; color:var(--primary); }
+.chip.assist.warn .ms{ color:var(--gold-strong); }
 
-  /* SPECIAL MODE THEME */
-  body.special-mode{
-    background: linear-gradient(160deg, #FFF6E4 0%, #FCEACB 45%, #F7DDAE 100%);
-  }
-  body.special-mode .card{ border-color:#E8C77E; }
-  body.special-mode header .eyebrow{ color:#9A5B1E; }
-  body.special-mode .ring-fg{ stroke:#B5651D; }
-  .special-badge{
-    display:none; text-align:center; font-size:11px; font-weight:700; letter-spacing:1px;
-    text-transform:uppercase; color:#9A5B1E; background:#FBE7C2; border:1px solid #E8C77E;
-    border-radius:20px; padding:5px 12px; margin:0 auto 12px; width:fit-content;
-  }
-  body.special-mode .special-badge{ display:block; }
+/* Stats */
+.stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.stat{ background:var(--surface-container-low); border-radius:20px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.stat .av{ width:36px; height:36px; border-radius:12px; display:grid; place-items:center; background:var(--secondary-container); color:var(--on-secondary-container); }
+.stat .av .ms{ font-size:20px; }
+.stat.gold .av{ background:var(--gold-container); color:var(--on-gold-container); }
+.stat .v{ font-size:28px; line-height:32px; font-weight:400; }
+.stat .l{ font-size:12px; line-height:16px; color:var(--on-surface-variant); font-weight:500; }
 
-  /* CELEBRATION */
-  .congrats-banner{
-    position:fixed; top:30%; left:50%; z-index:10000; pointer-events:none;
-    transform:translate(-50%,-40%) scale(0.85); opacity:0;
-    background:var(--peacock); color:#fff; padding:16px 26px; border-radius:18px;
-    font-family:Georgia, serif; font-size:18px; font-weight:700; text-align:center;
-    box-shadow:0 10px 30px rgba(0,0,0,0.28);
-    transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .35s ease;
-  }
-  .congrats-banner.show{ transform:translate(-50%,-50%) scale(1); opacity:1; }
-  .feather{
-    position:fixed; top:-48px; z-index:9999; pointer-events:none; font-size:26px;
-    animation-name: featherFall; animation-timing-function: linear; animation-fill-mode: forwards;
-  }
-  @keyframes featherFall{
-    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:1; }
-    100%{ transform: translateY(115vh) translateX(var(--drift,0px)) rotate(var(--spin,360deg)); opacity:0.85; }
-  }
+/* Calendar */
+.cal-head{ display:flex; align-items:center; gap:4px; margin:-4px -8px 4px; }
+.cal-head .mid{ flex:1; text-align:center; }
+.cal-chiprow{ display:flex; justify-content:center; margin-bottom:12px; }
+.wk{ display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:12px; font-weight:500; color:var(--on-surface-variant); margin-bottom:4px; }
+.days{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.day{ aspect-ratio:1; max-width:100%; display:grid; place-items:center; }
+.bead{ position:relative; width:100%; max-width:40px; aspect-ratio:1; border-radius:50%; overflow:hidden; display:grid; place-items:center;
+  font-size:13px; font-weight:500; color:var(--on-surface); background:var(--surface-container-highest); font-variant-numeric:tabular-nums; }
+.bead .f{ position:absolute; left:0; right:0; bottom:0; background:var(--primary); opacity:.32; }
+.bead span{ position:relative; }
+.bead.full{ background:var(--gold); color:var(--on-gold); font-weight:700; }
+.bead.today{ box-shadow:inset 0 0 0 2px var(--primary); }
+.bead.full.today{ box-shadow:inset 0 0 0 2px var(--on-gold); }
+.bead.future{ background:transparent; color:color-mix(in srgb, var(--on-surface) 38%, transparent); cursor:default; }
+.bead.icon .ms{ font-size:20px; }
+.legend{ display:flex; justify-content:center; gap:16px; margin-top:12px; font-size:12px; color:var(--on-surface-variant); }
+.legend i{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
 
-  .settings-row{ display:flex; align-items:center; justify-content:space-between; }
-  .settings-row input{ width:60px; text-align:center; font-size:16px; padding:6px; border-radius:8px; border:1px solid var(--line);}
+/* Lists */
+.list{ display:flex; flex-direction:column; gap:2px; border-radius:20px; overflow:hidden; }
+.li{ display:flex; align-items:center; gap:14px; padding:10px 4px 10px 14px; background:var(--surface-container-lowest); }
+.li .av{ width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:var(--secondary-container); color:var(--on-secondary-container); flex:none; }
+.li .tx{ flex:1; min-width:0; }
+.li .h{ font-size:16px; line-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.li .s{ font-size:14px; line-height:20px; color:var(--on-surface-variant); }
+.empty{ padding:14px; text-align:center; color:var(--on-surface-variant); background:var(--surface-container-lowest); border-radius:16px; }
 
-  /* MODAL */
-  .modal-bg{ position:fixed; inset:0; background:rgba(43,36,24,0.45); display:none; align-items:flex-end; z-index:50;}
-  .modal-bg.show{ display:flex; }
-  .modal{ background:var(--card); width:100%; border-radius:20px 20px 0 0; padding:20px; max-height:80vh; overflow-y:auto;}
-  .modal h3{ color:var(--peacock); margin-bottom:10px;}
-  .modal .close{ float:right; font-size:20px; color:var(--ink-soft); cursor:pointer; }
-  .custom-input-row{ display:flex; gap:8px; margin-top:10px;}
-  .custom-input-row input{ flex:1; font-size:16px; padding:10px; border-radius:10px; border:1px solid var(--line);}
-  .custom-input-row button{ background:var(--peacock); color:#fff; border:none; border-radius:10px; padding:10px 16px; font-weight:700;}
+.aarti-state{ display:flex; align-items:center; gap:14px; }
+.aarti-state .big{ width:56px; height:56px; border-radius:18px; display:grid; place-items:center; background:var(--surface-container-lowest); }
+.aarti-state .big .ms{ font-size:30px; }
+.done .aarti-state .big{ background:var(--gold); color:var(--on-gold); }
 
-  .gear{ text-align:center; margin-top:8px; }
-  .gear button{ background:none; border:none; color:var(--ink-soft); font-size:13px; cursor:pointer; text-decoration:underline;}
+/* FAB */
+.fab{ position:absolute; right:16px; bottom:96px; height:56px; padding:0 20px 0 16px; border-radius:16px; display:flex; align-items:center; gap:10px;
+  background:var(--primary-container); color:var(--on-primary-container); font-size:16px; font-weight:500; z-index:4;
+  box-shadow:0 3px 6px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.18); transition:transform .25s cubic-bezier(.2,0,0,1), opacity .2s; }
+.fab.hide{ transform:scale(.6); opacity:0; pointer-events:none; }
+
+/* Navigation bar */
+.navbar{ flex:none; display:grid; grid-template-columns:repeat(4,1fr); background:var(--surface-container); padding:12px 0 max(16px, env(safe-area-inset-bottom, 0px)); z-index:5; }
+.nav-i{ display:flex; flex-direction:column; align-items:center; gap:4px; font-size:12px; font-weight:500; color:var(--on-surface-variant); }
+.nav-i .pill{ width:64px; height:32px; border-radius:16px; display:grid; place-items:center; transition:background-color .2s; }
+.nav-i.on{ color:var(--on-surface); font-weight:700; }
+.nav-i.on .pill{ background:var(--secondary-container); color:var(--on-secondary-container); }
+.nav-i.on .ms{ font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24; }
+
+/* Bottom sheet */
+.scrim{ position:absolute; inset:0; background:rgba(0,0,0,.32); opacity:0; pointer-events:none; transition:opacity .25s; z-index:10; }
+.scrim.on{ opacity:1; pointer-events:auto; }
+.sheet{ position:absolute; left:0; right:0; bottom:0; max-height:86%; overflow-y:auto; background:var(--surface-container-low);
+  border-radius:28px 28px 0 0; padding:0 20px 28px; transform:translateY(105%); transition:transform .32s cubic-bezier(.2,0,0,1); z-index:11; }
+.sheet.on{ transform:none; }
+.handle{ width:32px; height:4px; border-radius:2px; background:var(--on-surface-variant); opacity:.4; margin:16px auto 14px; }
+.sheet h2{ margin:0 0 4px; font-size:22px; line-height:28px; font-weight:500; }
+.sheet .sub{ color:var(--on-surface-variant); margin-bottom:16px; }
+.sheet .block{ display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
+.lin{ height:8px; border-radius:4px; background:var(--secondary-container); overflow:hidden; }
+.lin i{ display:block; height:100%; border-radius:4px; background:var(--primary); }
+.form{ display:flex; flex-direction:column; gap:12px; }
+.form .row{ display:flex; gap:12px; align-items:stretch; }
+.form .row > *{ flex:1; min-width:0; }
+.tf{ position:relative; }
+.tf input{ width:100%; height:56px; border-radius:4px; border:1px solid var(--outline); background:transparent; color:var(--on-surface);
+  font:inherit; font-size:16px; padding:16px 14px 0; outline:none; }
+.tf input:focus{ border:2px solid var(--primary); padding-left:13px; }
+.tf label{ position:absolute; left:14px; top:18px; font-size:16px; color:var(--on-surface-variant); pointer-events:none; transition:all .15s; }
+.tf input:focus + label, .tf input:not(:placeholder-shown) + label{ top:7px; font-size:12px; color:var(--primary); }
+
+/* Menu + snackbar */
+.menu{ position:absolute; top:52px; right:12px; min-width:200px; background:var(--surface-container); border-radius:12px; padding:8px 0; z-index:12;
+  box-shadow:0 2px 6px rgba(0,0,0,.15), 0 1px 2px rgba(0,0,0,.2); transform-origin:top right; transform:scale(.9); opacity:0; pointer-events:none; transition:all .18s; }
+.menu.on{ transform:none; opacity:1; pointer-events:auto; }
+.menu button{ width:100%; height:48px; display:flex; align-items:center; gap:12px; padding:0 16px; font-size:14px; text-align:left; }
+.menu button .ms{ font-size:22px; color:var(--on-surface-variant); }
+.menu button:hover{ background:color-mix(in srgb, var(--on-surface) 8%, transparent); }
+.menu hr{ border:0; border-top:1px solid var(--outline-variant); margin:8px 0; }
+.snack{ position:absolute; left:12px; right:12px; bottom:100px; min-height:48px; padding:12px 16px; border-radius:6px; z-index:20;
+  background:var(--inverse-surface); color:var(--inverse-on-surface); display:flex; align-items:center; gap:8px;
+  box-shadow:0 3px 8px rgba(0,0,0,.2); transform:translateY(16px); opacity:0; pointer-events:none; transition:all .25s cubic-bezier(.2,0,0,1); }
+.snack.on{ transform:none; opacity:1; }
+.snack .ms{ color:var(--inverse-primary); }
+.feather{ position:absolute; top:-40px; z-index:30; pointer-events:none; font-size:24px; animation:fall linear forwards; }
+@keyframes fall{ to{ transform:translateY(900px) translateX(var(--dx,0)) rotate(var(--rot,360deg)); opacity:.8; } }
+@media (prefers-reduced-motion: reduce){ *{ animation:none!important; transition:none!important; } .feather{ display:none; } }
 </style>
 </head>
 <body>
-<div class="congrats-banner" id="congratsBanner">🎉 Target Reached! 🎉</div>
-
-<div class="wrap">
-
-  <header>
-    <div class="eyebrow">॥ Hare Krishna ॥</div>
-    <h1>Mala Tracker</h1>
+<div class="app" id="app">
+  <header class="topbar" id="topbar">
+    <div class="logo" aria-hidden="true"><span>ॐ</span></div>
+    <div class="titles">
+      <div class="eyebrow">॥ Hare Krishna ॥</div>
+      <div class="name"><h1>Mala <em>Tracker</em></h1><span class="sig">by Dhruva</span></div>
+    </div>
+    <button class="icon-btn" data-act="menu" aria-label="More options"><span class="ms">more_vert</span></button>
   </header>
 
-  <div class="tabs">
-    <button class="tab-btn active" id="tabMalaBtn" onclick="switchTab('mala')">🧿 Mala</button>
-    <button class="tab-btn" id="tabAartiBtn" onclick="switchTab('aarti')">🪔 Aarti</button>
-    <button class="tab-btn" id="tabReadingBtn" onclick="switchTab('reading')">📖 Reading</button>
-    <button class="tab-btn" id="tabListeningBtn" onclick="switchTab('listening')">🎧 Listening</button>
+  <main id="main">
+    <section class="panel on" id="p-mala"></section>
+    <section class="panel" id="p-aarti"></section>
+    <section class="panel" id="p-reading"></section>
+    <section class="panel" id="p-listening"></section>
+  </main>
+
+  <button class="fab hide" id="fab" data-act="fab"><span class="ms">add</span><span id="fabLabel">Log</span></button>
+
+  <nav class="navbar" id="navbar">
+    <button class="nav-i on" data-act="nav" data-v="mala"><span class="pill"><span class="ms">self_improvement</span></span>Mala</button>
+    <button class="nav-i" data-act="nav" data-v="aarti"><span class="pill"><span class="ms">local_fire_department</span></span>Aarti</button>
+    <button class="nav-i" data-act="nav" data-v="reading"><span class="pill"><span class="ms">menu_book</span></span>Reading</button>
+    <button class="nav-i" data-act="nav" data-v="listening"><span class="pill"><span class="ms">headphones</span></span>Listening</button>
+  </nav>
+
+  <div class="menu" id="menu">
+    <button data-act="targets"><span class="ms">tune</span>Daily targets</button>
+    <hr>
+    <button data-act="backup" data-v="export"><span class="ms">download</span>Export backup</button>
+    <button data-act="backup" data-v="import"><span class="ms">upload</span>Import backup</button>
+    <hr>
+    <button data-act="about"><span class="ms">info</span>About</button>
   </div>
-
-  <div id="tabMala" class="tab-panel active">
-
-  <!-- TODAY -->
-  <div class="card">
-    <div class="special-badge" id="specialBadge">✨ Special Sadhana Day ✨</div>
-    <div class="today-top">
-      <div>
-        <div class="today-date" id="todayDateLabel"></div>
-      </div>
-      <div style="text-align:right;">
-        <div class="today-date">Target: <span id="targetLabel">16</span></div>
-        <div class="target-toggle" style="margin-top:6px;">
-          <button id="btnBasic" class="toggle-btn" onclick="setTargetMode(false)">Basic</button>
-          <button id="btnSpecial" class="toggle-btn special" onclick="setTargetMode(true)">Special</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="ring-wrap">
-      <svg width="120" height="120">
-        <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
-        <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="327"></circle>
-      </svg>
-      <div class="ring-center">
-        <div class="num" id="todayTotal">0</div>
-        <div class="label">MALAS TODAY</div>
-      </div>
-    </div>
-
-    <div class="quickrow">
-      <button class="qbtn" onclick="addMala(1)">+1</button>
-      <button class="qbtn" onclick="addMala(5)">+5</button>
-      <button class="qbtn" onclick="addMala(16)">+16</button>
-      <button class="qbtn custom" onclick="openCustomAdd()">Custom</button>
-    </div>
-
-    <div class="entrylist" id="todayEntries"></div>
-  </div>
-
-  <!-- STATS -->
-  <div class="stats-grid">
-    <div class="stat"><div class="n" id="statTotal">0</div><div class="l">Total Malas</div></div>
-    <div class="stat"><div class="n" id="statWeek">0</div><div class="l">This Week</div></div>
-    <div class="stat flame"><div class="n" id="statStreak">0</div><div class="l">Current Streak</div></div>
-    <div class="stat"><div class="n" id="statBest">0</div><div class="l">Best Streak</div></div>
-  </div>
-
-  <br>
-
-  <!-- CALENDAR -->
-  <div class="card">
-    <div class="cal-header">
-      <button onclick="changeMonth(-1)">‹</button>
-      <div style="text-align:center;">
-        <h3 id="monthLabel"></h3>
-        <div style="font-size:11px;color:var(--ink-soft);" id="monthTotalLabel"></div>
-        <div style="font-size:11px;color:var(--peacock);font-weight:700;" id="monthBacklogLabel"></div>
-      </div>
-      <button onclick="changeMonth(1)">›</button>
-    </div>
-    <div class="weekdays">
-      <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
-    </div>
-    <div class="days" id="daysGrid"></div>
-  </div>
-
-  <div class="gear">
-    <button onclick="openSettings()">Edit basic / special targets</button>
-  </div>
-
-  </div>
-  <!-- /tabMala -->
-
-  <div id="tabAarti" class="tab-panel">
-
-    <div class="card" style="text-align:center;">
-      <div class="today-date" id="aartiTodayDateLabel"></div>
-      <div style="font-size:15px;font-weight:700;color:var(--peacock);margin-top:10px;" id="aartiTodayStatus"></div>
-      <div style="font-size:11px;color:var(--ink-soft);margin-top:4px;">Tap today's date below to mark it</div>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat"><div class="n" id="aartiMonthCount">0</div><div class="l">This Month</div></div>
-      <div class="stat flame"><div class="n" id="aartiStreak">0</div><div class="l">Current Streak</div></div>
-    </div>
-
-    <br>
-
-    <div class="card">
-      <div class="cal-header">
-        <button onclick="changeMonth(-1)">‹</button>
-        <div style="text-align:center;">
-          <h3 id="aartiMonthLabel"></h3>
-        </div>
-        <button onclick="changeMonth(1)">›</button>
-      </div>
-      <div class="weekdays">
-        <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
-      </div>
-      <div class="days" id="aartiDaysGrid"></div>
-    </div>
-
-  </div>
-  <!-- /tabAarti -->
-
-  <div id="tabReading" class="tab-panel">
-
-    <div class="card">
-      <div class="today-date" id="readingTodayDateLabel"></div>
-      <div style="font-size:15px;font-weight:700;color:var(--peacock);margin-top:8px;" id="readingTodaySummary"></div>
-      <div class="entrylist" id="readingTodayEntries"></div>
-      <div style="font-size:11px;color:var(--ink-soft);text-align:center;margin-top:8px;">Tap today's date below to add a book</div>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat"><div class="n" id="readingTotalPages">0</div><div class="l">Total Pages</div></div>
-      <div class="stat"><div class="n" id="readingTotalTime">0m</div><div class="l">Total Time</div></div>
-      <div class="stat flame"><div class="n" id="readingStreak">0</div><div class="l">Current Streak</div></div>
-      <div class="stat"><div class="n" id="readingBestStreak">0</div><div class="l">Best Streak</div></div>
-    </div>
-
-    <br>
-
-    <div class="card">
-      <div class="cal-header">
-        <button onclick="changeMonth(-1)">‹</button>
-        <div style="text-align:center;">
-          <h3 id="readingMonthLabel"></h3>
-        </div>
-        <button onclick="changeMonth(1)">›</button>
-      </div>
-      <div class="weekdays">
-        <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
-      </div>
-      <div class="days" id="readingDaysGrid"></div>
-    </div>
-
-  </div>
-  <!-- /tabReading -->
-
-  <div id="tabListening" class="tab-panel">
-
-    <div class="card">
-      <div class="today-date" id="listeningTodayDateLabel"></div>
-      <div style="font-size:15px;font-weight:700;color:var(--peacock);margin-top:8px;" id="listeningTodaySummary"></div>
-      <div class="entrylist" id="listeningTodayEntries"></div>
-      <div style="font-size:11px;color:var(--ink-soft);text-align:center;margin-top:8px;">Tap today's date below to add a session</div>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat"><div class="n" id="listeningTotalTime">0m</div><div class="l">Total Time</div></div>
-      <div class="stat"><div class="n" id="listeningTotalSessions">0</div><div class="l">Total Sessions</div></div>
-      <div class="stat flame"><div class="n" id="listeningStreak">0</div><div class="l">Current Streak</div></div>
-      <div class="stat"><div class="n" id="listeningBestStreak">0</div><div class="l">Best Streak</div></div>
-    </div>
-
-    <br>
-
-    <div class="card">
-      <div class="cal-header">
-        <button onclick="changeMonth(-1)">‹</button>
-        <div style="text-align:center;">
-          <h3 id="listeningMonthLabel"></h3>
-        </div>
-        <button onclick="changeMonth(1)">›</button>
-      </div>
-      <div class="weekdays">
-        <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
-      </div>
-      <div class="days" id="listeningDaysGrid"></div>
-    </div>
-
-  </div>
-  <!-- /tabListening -->
-
-  <div class="card" style="text-align:center;">
-    <div style="font-size:13px;font-weight:700;color:var(--peacock);">💾 Backup Your Data</div>
-    <div style="font-size:11px;color:var(--ink-soft);margin-top:4px;">
-      Save a backup file before switching phones, then import it on the new one.
-    </div>
-    <div style="display:flex;gap:8px;margin-top:12px;">
-      <button class="qbtn" style="flex:1;" onclick="exportData()">Export Backup</button>
-      <button class="qbtn custom" style="flex:1;" onclick="document.getElementById('importFileInput').click()">Import Backup</button>
-    </div>
-    <input type="file" id="importFileInput" accept="application/json" style="display:none;" onchange="importData(event)">
-  </div>
-
-</div>
-
-<!-- Day detail modal -->
-<div class="modal-bg" id="dayModal">
-  <div class="modal">
-    <span class="close" onclick="closeModal('dayModal')">✕</span>
-    <h3 id="modalDateLabel"></h3>
-    <div id="modalEntries" class="entrylist"></div>
-    <div class="custom-input-row">
-      <input type="number" id="modalCustomInput" placeholder="Add malas...">
-      <button onclick="modalAddCustom()">Add</button>
-    </div>
-  </div>
-</div>
-
-<!-- Custom add modal (today) -->
-<div class="modal-bg" id="customModal">
-  <div class="modal">
-    <span class="close" onclick="closeModal('customModal')">✕</span>
-    <h3>Add malas today</h3>
-    <div class="custom-input-row">
-      <input type="number" id="customInput" placeholder="e.g. 10" autofocus>
-      <button onclick="submitCustomAdd()">Add</button>
-    </div>
-  </div>
-</div>
-
-<!-- Settings modal -->
-<div class="modal-bg" id="settingsModal">
-  <div class="modal">
-    <span class="close" onclick="closeModal('settingsModal')">✕</span>
-    <h3>Targets</h3>
-    <div class="settings-row" style="margin-top:12px;">
-      <span>Basic target (malas/day)</span>
-      <input type="number" id="basicTargetInput" value="16">
-    </div>
-    <div class="settings-row" style="margin-top:10px;">
-      <span>Special target (malas/day)</span>
-      <input type="number" id="specialTargetInput" value="24">
-    </div>
-    <div class="custom-input-row">
-      <button style="width:100%;" onclick="saveTarget()">Save</button>
-    </div>
-  </div>
-</div>
-
-<!-- Reading entry modal -->
-<div class="modal-bg" id="readingModal">
-  <div class="modal">
-    <span class="close" onclick="closeModal('readingModal')">✕</span>
-    <h3 id="readingModalDateLabel"></h3>
-    <div id="readingModalEntries" class="entrylist"></div>
-    <div class="custom-input-row" style="flex-direction:column;">
-      <input type="text" id="readingBookInput" placeholder="Book name">
-      <input type="number" id="readingPagesInput" placeholder="Pages">
-      <input type="number" id="readingMinutesInput" placeholder="Minutes (optional)">
-      <button style="width:100%;" onclick="readingAddEntry()">Add</button>
-    </div>
-  </div>
-</div>
-
-<!-- Listening entry modal -->
-<div class="modal-bg" id="listeningModal">
-  <div class="modal">
-    <span class="close" onclick="closeModal('listeningModal')">✕</span>
-    <h3 id="listeningModalDateLabel"></h3>
-    <div id="listeningModalEntries" class="entrylist"></div>
-    <div class="custom-input-row" style="flex-direction:column;">
-      <input type="text" id="listeningTitleInput" placeholder="What did you listen to?">
-      <input type="number" id="listeningMinutesInput" placeholder="Minutes">
-      <button style="width:100%;" onclick="listeningAddEntry()">Add</button>
-    </div>
-  </div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div class="scrim" id="scrim" data-act="close"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  <div class="snack" id="snack"><span class="ms fill" id="snackIcon">celebration</span><span id="snackText"></span></div>
 </div>
 
 <script>
-/* ---------- Storage ---------- */
-// Note: uses localStorage so data survives closing the app.
-// (When previewed inside Claude's artifact panel this won't persist —
-// that's a Claude-specific sandbox restriction. Once hosted/installed
-// as a real app on a phone, localStorage works normally.)
+/* ---------- Data (same shape and storage rules as the shipping app) ---------- */
 const STORAGE_KEY = 'malaTrackerData';
-
+const APP_VERSION = 'Version 5 · December 2026';
 function loadData(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
     if(raw){
-      const parsed = JSON.parse(raw);
-      // migrate old single-target format
-      if(parsed.target !== undefined && parsed.basicTarget === undefined){
-        parsed.basicTarget = parsed.target;
-        parsed.specialTarget = parsed.specialTarget || 24;
-        parsed.useSpecial = false;
-        delete parsed.target;
-      }
-      if(parsed.basicTarget === undefined) parsed.basicTarget = 16;
-      if(parsed.specialTarget === undefined) parsed.specialTarget = 24;
-      if(parsed.useSpecial === undefined) parsed.useSpecial = false;
-      if(parsed.aarti === undefined) parsed.aarti = {};
-      if(parsed.reading === undefined) parsed.reading = {};
-      if(parsed.listening === undefined) parsed.listening = {};
-      return parsed;
+      const p = JSON.parse(raw);
+      if(p.target !== undefined && p.basicTarget === undefined){ p.basicTarget = p.target; p.specialTarget = p.specialTarget || 24; p.useSpecial = false; delete p.target; }
+      if(p.entries === undefined) p.entries = {};
+      if(p.basicTarget === undefined) p.basicTarget = 16;
+      if(p.specialTarget === undefined) p.specialTarget = 24;
+      if(p.useSpecial === undefined) p.useSpecial = false;
+      if(p.aarti === undefined) p.aarti = {};
+      if(p.reading === undefined) p.reading = {};
+      if(p.listening === undefined) p.listening = {};
+      return p;
     }
   }catch(e){}
   return { entries:{}, basicTarget:16, specialTarget:24, useSpecial:false, aarti:{}, reading:{}, listening:{} };
 }
-function saveData(){ 
-  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
-}
-function getCurrentTarget(){ return data.useSpecial ? data.specialTarget : data.basicTarget; }
-
+function saveData(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){} }
 let data = loadData();
-let viewYear, viewMonth; // month is 0-indexed
-let selectedDateKey = null;
-let selectedReadingKey = null;
-let selectedListeningKey = null;
-let currentDayKey = null; // tracks which real-world day the UI is currently rendered for
+let currentDayKey = null;
+let tab = 'mala';
+let viewYear, viewMonth;
+let sheetCtx = null;
+const $ = id => document.getElementById(id);
 
-/* ---------- Date helpers ---------- */
+function dateKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function todayKey(){ return dateKey(new Date()); }
-function dateKey(d){
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function target(){ return data.useSpecial ? data.specialTarget : data.basicTarget; }
+function dayTotal(k){ const a = data.entries[k]; return a && a.length ? a.reduce((x,y)=>x+y,0) : 0; }
+function dur(m){ m = m||0; const h = Math.floor(m/60), r = m%60; return h>0 ? `${h}h ${r}m` : `${r}m`; }
+function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function has(o,k){ return !!(o[k] && o[k].length); }
+function longDate(k, withYear){ return new Date(k+'T00:00:00').toLocaleDateString(undefined, withYear ? {weekday:'long', day:'numeric', month:'long', year:'numeric'} : {weekday:'long', day:'numeric', month:'long'}); }
+function streakOf(test){
+  let s = 0, c = new Date();
+  if(!test(dateKey(c))) c.setDate(c.getDate()-1);
+  while(test(dateKey(c))){ s++; c.setDate(c.getDate()-1); }
+  return s;
 }
-function dayTotal(key){
-  const arr = data.entries[key];
-  if(!arr || !arr.length) return 0;
-  return arr.reduce((a,b)=>a+b,0);
+function bestOf(keys, cur){
+  keys = keys.sort(); let best = 0, run = 0, prev = null;
+  keys.forEach(k => { const d = new Date(k+'T00:00:00'); run = prev && Math.round((d-prev)/86400000)===1 ? run+1 : 1; best = Math.max(best, run); prev = d; });
+  return Math.max(best, cur);
 }
-function formatDuration(mins){
-  mins = mins || 0;
-  const h = Math.floor(mins/60);
-  const m = mins % 60;
-  return h>0 ? `${h}h ${m}m` : `${m}m`;
+function backlog(y, m){
+  const start = new Date(y, m, 1), now = new Date(); now.setHours(0,0,0,0);
+  const end = (y===now.getFullYear() && m===now.getMonth()) ? new Date(now) : new Date(y, m+1, 0);
+  if(start > end) return 0;
+  let b = 0; const c = new Date(start);
+  while(c <= end){ b = Math.max(0, b + data.basicTarget - dayTotal(dateKey(c))); c.setDate(c.getDate()+1); }
+  return b;
 }
-function escapeHtml(s){
-  const div = document.createElement('div');
-  div.textContent = s;
-  return div.innerHTML;
-}
-function hasEntries(dataObj, key){
-  return !!(dataObj[key] && dataObj[key].length>0);
-}
-function computeActivityStreak(dataObj){
-  let streak = 0;
-  let cursor = new Date();
-  if(!hasEntries(dataObj, dateKey(cursor))){ cursor.setDate(cursor.getDate()-1); }
-  while(hasEntries(dataObj, dateKey(cursor))){
-    streak++;
-    cursor.setDate(cursor.getDate()-1);
+
+/* ---------- Shared pieces ---------- */
+function stat(icon, v, l, gold){ return `<div class="stat${gold?' gold':''}"><div class="av"><span class="ms fill">${icon}</span></div><div><div class="v num">${v}</div><div class="l">${l}</div></div></div>`; }
+function calendar(kind, extra){
+  const label = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined, {month:'long', year:'numeric'});
+  const first = new Date(viewYear, viewMonth, 1).getDay(), n = new Date(viewYear, viewMonth+1, 0).getDate(), tk = todayKey();
+  let cells = '';
+  for(let i=0;i<first;i++) cells += '<div class="day"></div>';
+  for(let d=1; d<=n; d++){
+    const k = `${viewYear}-${String(viewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const fut = k > tk, cls = ['bead']; let inner = `<span>${d}</span>`;
+    if(k===tk) cls.push('today');
+    if(fut) cls.push('future');
+    if(kind==='mala'){
+      const t = dayTotal(k), full = t >= target() && t > 0;
+      if(full) cls.push('full'); else if(t>0) inner = `<i class="f" style="height:${Math.min(1,t/target())*100}%"></i>` + inner;
+    } else if(kind==='aarti'){
+      if(data.aarti[k]){ cls.push('full','icon'); inner = '<span class="ms fill">local_fire_department</span>'; }
+    } else if(has(data[kind], k)) cls.push('full');
+    cells += `<div class="day"><button class="${cls.join(' ')}" ${fut?'disabled':`data-act="day" data-kind="${kind}" data-k="${k}"`} aria-label="${d}">${inner}</button></div>`;
   }
-  return streak;
-}
-function computeActivityBestStreak(dataObj, currentStreak){
-  const keys = Object.keys(dataObj).filter(k=>hasEntries(dataObj,k)).sort();
-  let best = 0, run = 0, prev = null;
-  keys.forEach(k=>{
-    const d = new Date(k+'T00:00:00');
-    if(prev){
-      const diff = Math.round((d-prev)/86400000);
-      run = diff===1 ? run+1 : 1;
-    } else { run = 1; }
-    best = Math.max(best, run);
-    prev = d;
-  });
-  return Math.max(best, currentStreak);
+  return `<div class="card">
+    <div class="cal-head">
+      <button class="icon-btn sm" data-act="month" data-v="-1" aria-label="Previous month"><span class="ms">chevron_left</span></button>
+      <div class="mid"><div class="title-m">${label}</div>${extra && extra.sub ? `<div class="body-s muted">${extra.sub}</div>` : ''}</div>
+      <button class="icon-btn sm" data-act="month" data-v="1" aria-label="Next month"><span class="ms">chevron_right</span></button>
+    </div>
+    ${extra && extra.chip ? `<div class="cal-chiprow">${extra.chip}</div>` : ''}
+    <div class="wk"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+    <div class="days">${cells}</div>
+    ${extra && extra.legend ? `<div class="legend">${extra.legend}</div>` : ''}
+  </div>`;
 }
 
-/* ---------- Init ---------- */
-function init(){
-  const now = new Date();
-  viewYear = now.getFullYear();
-  viewMonth = now.getMonth();
-  currentDayKey = todayKey();
-  document.getElementById('todayDateLabel').textContent = now.toLocaleDateString(undefined,{ weekday:'long', month:'long', day:'numeric'});
-  document.getElementById('basicTargetInput').value = data.basicTarget;
-  document.getElementById('specialTargetInput').value = data.specialTarget;
-  renderAll();
-  startDayWatcher();
+/* ---------- Mala ---------- */
+function renderMala(){
+  const tk = todayKey(), total = dayTotal(tk), tg = target(), p = Math.min(1, total/tg);
+  const r = 84, C = 2*Math.PI*r, gap = p>0 && p<1 ? 22 : 0, len = p*C;
+  const trackLen = Math.max(0, C - len - 2*gap);
+  const arr = data.entries[tk] || [];
+  const left = tg - total;
+  let all = 0; Object.values(data.entries).forEach(a => all += a.reduce((x,y)=>x+y,0));
+  let week = 0; for(let i=0;i<7;i++){ const d = new Date(); d.setDate(d.getDate()-i); week += dayTotal(dateKey(d)); }
+  const cur = streakOf(k => dayTotal(k) >= tg);
+  const best = bestOf(Object.keys(data.entries).filter(k => dayTotal(k) >= tg), cur);
+  const prefix = `${viewYear}-${String(viewMonth+1).padStart(2,'0')}`;
+  let monthTotal = 0; Object.keys(data.entries).forEach(k => { if(k.startsWith(prefix)) monthTotal += dayTotal(k); });
+  const due = backlog(viewYear, viewMonth);
+
+  $('p-mala').innerHTML = `
+  <div class="hero${data.useSpecial?' special':''}">
+    <div class="hero-top">
+      <div class="label-l">${longDate(tk)}</div>
+      <span class="special-chip"><span class="ms fill">auto_awesome</span>Special sadhana day</span>
+    </div>
+    <div class="seg" role="group" aria-label="Daily target">
+      <button class="${data.useSpecial?'':'on'}" data-act="mode" data-v="basic"><span class="ms">check</span>Basic · ${data.basicTarget}</button>
+      <button class="${data.useSpecial?'on':''}" data-act="mode" data-v="special"><span class="ms">check</span>Special · ${data.specialTarget}</button>
+    </div>
+    <div class="ring">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        ${p<1 ? `<circle class="track" cx="100" cy="100" r="${r}" stroke-dasharray="${trackLen} ${C}" stroke-dashoffset="${-(len+gap)}"></circle>` : ''}
+        ${p>0 ? `<circle class="ind" cx="100" cy="100" r="${r}" stroke-dasharray="${p>=1 ? C : Math.max(.01,len)} ${C}"></circle>` : ''}
+      </svg>
+      <div class="ring-c"><div class="ring-num num">${total}</div><div class="ring-of">of ${tg} malas</div></div>
+    </div>
+    <div class="ring-sub">${left > 0 ? `${left} more to reach today's target` : `Target reached${-left>0 ? ` · ${-left} extra` : ''}`}</div>
+    <div class="btn-group">
+      <button class="btn filled" data-act="add" data-v="1">+1</button>
+      <button class="btn tonal" data-act="add" data-v="5">+5</button>
+      <button class="btn tonal" data-act="add" data-v="16">+16</button>
+      <button class="btn outlined" data-act="custom" aria-label="Add a custom number"><span class="ms">edit</span></button>
+    </div>
+    <div class="chips">${arr.length ? arr.map((v,i)=>`<span class="chip num">${v} mala${v===1?'':'s'}<button data-act="del" data-kind="mala" data-k="${tk}" data-i="${i}" aria-label="Remove ${v} malas"><span class="ms">close</span></button></span>`).join('') : '<span class="body-s">No malas logged yet today</span>'}</div>
+  </div>
+  <div class="stats">
+    ${stat('all_inclusive', all.toLocaleString(), 'Total malas')}
+    ${stat('date_range', week, 'Last 7 days')}
+    ${stat('bolt', cur + (cur===1?' day':' days'), 'Current streak', true)}
+    ${stat('emoji_events', best + (best===1?' day':' days'), 'Best streak')}
+  </div>
+  ${calendar('mala', {
+    sub: `${monthTotal} malas this month`,
+    chip: due > 0 ? `<span class="chip assist warn"><span class="ms">hourglass_top</span>${due} malas due this month</span>` : `<span class="chip assist"><span class="ms">check_circle</span>All caught up</span>`,
+    legend: `<span><i style="background:color-mix(in srgb, var(--primary) 32%, var(--surface-container-highest))"></i>Partly done</span><span><i style="background:var(--gold)"></i>Target met</span>`
+  })}
+  <div style="text-align:center"><button class="btn text" data-act="targets"><span class="ms" style="font-size:18px">tune</span>Edit basic and special targets</button></div>`;
 }
 
-/* Detect if the real-world date has rolled over while the app stayed open,
-   and refresh everything so "today" and the calendar reflect the new date. */
-function startDayWatcher(){
-  const check = () => {
-    const nowKey = todayKey();
-    if(nowKey !== currentDayKey){
-      currentDayKey = nowKey;
-      const now = new Date();
-      document.getElementById('todayDateLabel').textContent = now.toLocaleDateString(undefined,{ weekday:'long', month:'long', day:'numeric'});
-      // if the calendar was showing the month that's now "current", keep it in sync too
-      viewYear = now.getFullYear();
-      viewMonth = now.getMonth();
-      renderAll();
-    }
-  };
-  setInterval(check, 30000);
-  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) check(); });
-  window.addEventListener('focus', check);
+/* ---------- Aarti ---------- */
+function renderAarti(){
+  const tk = todayKey(), done = !!data.aarti[tk];
+  const prefix = `${viewYear}-${String(viewMonth+1).padStart(2,'0')}`;
+  let month = 0; Object.keys(data.aarti).forEach(k => { if(k.startsWith(prefix) && data.aarti[k]) month++; });
+  const cur = streakOf(k => !!data.aarti[k]);
+  $('p-aarti').innerHTML = `
+  <div class="hero${done?' done':''}">
+    <div class="label-l">${longDate(tk)}</div>
+    <div class="aarti-state">
+      <div class="big"><span class="ms fill">local_fire_department</span></div>
+      <div><div class="title-l">${done ? 'Attended today' : 'Not marked yet'}</div><div class="body-s">${done ? 'Tap a past date to change it' : 'Mark it here or tap any past date'}</div></div>
+    </div>
+    <button class="btn ${done?'tonal':'filled'}" data-act="aarti-today">${done ? '<span class="ms">undo</span>Unmark today' : '<span class="ms">check</span>Mark today\'s aarti'}</button>
+  </div>
+  <div class="stats">
+    ${stat('calendar_month', month, 'This month')}
+    ${stat('bolt', cur + (cur===1?' day':' days'), 'Current streak', true)}
+  </div>
+  ${calendar('aarti')}`;
+}
+
+/* ---------- Reading & listening ---------- */
+function activityList(kind, k){
+  const arr = data[kind][k] || [];
+  if(!arr.length) return `<div class="empty">${kind==='reading' ? 'No reading logged' : 'Nothing logged'}</div>`;
+  return `<div class="list">${arr.map((e,i)=>`
+    <div class="li"><div class="av"><span class="ms">${kind==='reading'?'menu_book':'headphones'}</span></div>
+      <div class="tx"><div class="h">${esc(kind==='reading'?e.book:e.title)}</div>
+      <div class="s num">${kind==='reading' ? `${e.pages} pages${e.minutes>0?` · ${dur(e.minutes)}`:''}` : dur(e.minutes)}</div></div>
+      <button class="icon-btn sm" data-act="del" data-kind="${kind}" data-k="${k}" data-i="${i}" aria-label="Remove"><span class="ms">close</span></button>
+    </div>`).join('')}</div>`;
+}
+function renderActivity(kind){
+  const tk = todayKey(), arr = data[kind][tk] || [];
+  const cur = streakOf(k => has(data[kind], k));
+  const best = bestOf(Object.keys(data[kind]).filter(k => has(data[kind], k)), cur);
+  let mins = 0, pages = 0, sessions = 0;
+  Object.values(data[kind]).forEach(a => a.forEach(e => { mins += e.minutes||0; pages += e.pages||0; sessions++; }));
+  const tMins = arr.reduce((s,e)=>s+(e.minutes||0),0), tPages = arr.reduce((s,e)=>s+(e.pages||0),0);
+  const summary = !arr.length ? 'Nothing logged yet' : kind==='reading' ? `${tPages} pages${tMins?` · ${dur(tMins)}`:''}` : dur(tMins);
+  $('p-'+kind).innerHTML = `
+  <div class="hero">
+    <div class="hero-top"><div class="label-l">${longDate(tk)}</div></div>
+    <div><div class="label-m" style="opacity:.8">TODAY</div><div class="title-l num">${summary}</div></div>
+    ${activityList(kind, tk)}
+  </div>
+  <div class="stats">
+    ${kind==='reading' ? stat('auto_stories', pages.toLocaleString(), 'Total pages') + stat('schedule', dur(mins), 'Total time')
+                       : stat('schedule', dur(mins), 'Total time') + stat('graphic_eq', sessions, 'Sessions')}
+    ${stat('bolt', cur + (cur===1?' day':' days'), 'Current streak', true)}
+    ${stat('emoji_events', best + (best===1?' day':' days'), 'Best streak')}
+  </div>
+  ${calendar(kind, { legend: `<span><i style="background:var(--gold)"></i>${kind==='reading'?'Read that day':'Listened that day'}</span>` })}`;
 }
 
 function renderAll(){
-  renderToday();
-  renderStats();
-  renderCalendar();
-  renderAartiTab();
-  renderReadingTab();
-  renderListeningTab();
-  document.getElementById('targetLabel').textContent = getCurrentTarget();
-  document.getElementById('btnBasic').classList.toggle('active', !data.useSpecial);
-  document.getElementById('btnSpecial').classList.toggle('active', data.useSpecial);
-  document.body.classList.toggle('special-mode', data.useSpecial);
-}
-
-function switchTab(tab){
-  document.getElementById('tabMala').classList.toggle('active', tab==='mala');
-  document.getElementById('tabAarti').classList.toggle('active', tab==='aarti');
-  document.getElementById('tabReading').classList.toggle('active', tab==='reading');
-  document.getElementById('tabListening').classList.toggle('active', tab==='listening');
-  document.getElementById('tabMalaBtn').classList.toggle('active', tab==='mala');
-  document.getElementById('tabAartiBtn').classList.toggle('active', tab==='aarti');
-  document.getElementById('tabReadingBtn').classList.toggle('active', tab==='reading');
-  document.getElementById('tabListeningBtn').classList.toggle('active', tab==='listening');
-}
-
-function setTargetMode(useSpecial){
-  data.useSpecial = useSpecial;
   saveData();
+  renderMala(); renderAarti(); renderActivity('reading'); renderActivity('listening');
+  const f = $('fab');
+  f.classList.toggle('hide', !(tab==='reading' || tab==='listening'));
+  $('fabLabel').textContent = tab==='listening' ? 'Log session' : 'Log reading';
+}
+
+/* ---------- Sheets ---------- */
+function openSheet(html, ctx){
+  sheetCtx = ctx; $('sheet').innerHTML = '<div class="handle"></div>' + html;
+  $('scrim').classList.add('on'); $('sheet').classList.add('on');
+}
+function closeSheet(){ $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); $('menu').classList.remove('on'); sheetCtx = null; }
+function tf(id, label, type){ return `<div class="tf"><input id="${id}" type="${type||'text'}" ${type==='number'?'inputmode="numeric" min="1"':''} placeholder=" " autocomplete="off"><label for="${id}">${label}</label></div>`; }
+
+function malaDaySheet(k){
+  const arr = data.entries[k] || [], t = dayTotal(k);
+  openSheet(`<h2>${longDate(k, true)}</h2>
+    <div class="sub num">${t} of ${target()} malas</div>
+    <div class="block"><div class="lin"><i style="width:${Math.min(1,t/target())*100}%"></i></div>
+    <div class="chips">${arr.length ? arr.map((v,i)=>`<span class="chip num">${v} mala${v===1?'':'s'}<button data-act="del" data-kind="mala" data-k="${k}" data-i="${i}" aria-label="Remove"><span class="ms">close</span></button></span>`).join('') : '<span class="muted">No malas logged this day</span>'}</div></div>
+    <form class="form" data-form="mala"><div class="row">${tf('fMala','Malas to add','number')}<button class="btn filled" type="submit" style="flex:0 0 96px">Add</button></div></form>`, {kind:'mala', k});
+}
+function activitySheet(kind, k){
+  const isR = kind==='reading';
+  openSheet(`<h2>${longDate(k, true)}</h2>
+    <div class="sub">${isR ? 'Reading' : 'Listening'}</div>
+    <div class="block">${activityList(kind, k)}</div>
+    <form class="form" data-form="${kind}">
+      ${isR ? tf('fBook','Book name') + `<div class="row">${tf('fPages','Pages','number')}${tf('fMins','Minutes (optional)','number')}</div>`
+            : tf('fTitle','What did you listen to?') + tf('fMins','Minutes','number')}
+      <button class="btn filled" type="submit"><span class="ms">add</span>Add</button>
+    </form>`, {kind, k});
+}
+function customSheet(){
+  openSheet(`<h2>Add malas</h2><div class="sub">${longDate(todayKey())}</div>
+    <form class="form" data-form="mala"><div class="row">${tf('fMala','Number of malas','number')}<button class="btn filled" type="submit" style="flex:0 0 96px">Add</button></div></form>`, {kind:'mala', k: todayKey(), closeOnAdd:true});
+  setTimeout(()=>{ const i = $('fMala'); if(i) i.focus(); }, 320);
+}
+function targetsSheet(){
+  openSheet(`<h2>Daily targets</h2><div class="sub">Malas per day for each mode</div>
+    <form class="form" data-form="targets"><div class="row">${tf('fBasic','Basic','number')}${tf('fSpecial','Special','number')}</div>
+    <button class="btn filled" type="submit">Save</button></form>`, {kind:'targets'});
+  $('fBasic').value = data.basicTarget; $('fSpecial').value = data.specialTarget;
+}
+function refreshSheet(){
+  if(!sheetCtx) return;
+  if(sheetCtx.kind==='mala' && !sheetCtx.closeOnAdd) malaDaySheet(sheetCtx.k);
+  else if(sheetCtx.kind==='reading' || sheetCtx.kind==='listening') activitySheet(sheetCtx.kind, sheetCtx.k);
+}
+
+/* ---------- Actions ---------- */
+function addMala(k, n){
+  const before = dayTotal(k);
+  (data.entries[k] = data.entries[k] || []).push(n);
   renderAll();
+  if(k===todayKey() && before < target() && dayTotal(k) >= target()) celebrate();
 }
-
-/* ---------- Today card ---------- */
-function renderToday(){
-  const key = todayKey();
-  const total = dayTotal(key);
-  document.getElementById('todayTotal').textContent = total;
-  const pct = Math.min(1, total/getCurrentTarget());
-  const circumference = 327; // 2*pi*52
-  document.getElementById('ringFg').setAttribute('stroke-dashoffset', circumference*(1-pct));
-
-  const list = document.getElementById('todayEntries');
-  const arr = data.entries[key] || [];
-  if(arr.length===0){
-    list.innerHTML = '<div style="text-align:center;padding:6px 0;">No malas logged yet today</div>';
-  } else {
-    list.innerHTML = arr.map((v,i)=>`
-      <div class="row"><span>${v} malas</span><span class="del" onclick="deleteEntry('${key}',${i})">remove</span></div>
-    `).join('');
-  }
+function snack(text, icon){
+  $('snackText').textContent = text; $('snackIcon').textContent = icon || 'celebration';
+  const s = $('snack'); s.classList.add('on'); clearTimeout(snack.t); snack.t = setTimeout(()=>s.classList.remove('on'), 2800);
 }
-
-/* ---------- Aarti tab ---------- */
-function renderAartiTab(){
-  const now = new Date();
-  const key = todayKey();
-  document.getElementById('aartiTodayDateLabel').textContent = now.toLocaleDateString(undefined,{ weekday:'long', month:'long', day:'numeric'});
-  document.getElementById('aartiTodayStatus').textContent = data.aarti[key] ? '🪔 Attended today' : 'Not marked yet today';
-
-  let streak = 0;
-  let cursor = new Date();
-  if(!data.aarti[dateKey(cursor)]){ cursor.setDate(cursor.getDate()-1); }
-  while(data.aarti[dateKey(cursor)]){
-    streak++;
-    cursor.setDate(cursor.getDate()-1);
-  }
-  document.getElementById('aartiStreak').textContent = streak;
-
-  renderAartiCalendar();
-}
-
-function toggleAartiDay(key){
-  if(key > todayKey()) return; // no marking future dates
-  data.aarti[key] = !data.aarti[key];
-  saveData();
-  renderAll();
-}
-
-function renderAartiCalendar(){
-  const label = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined,{month:'long', year:'numeric'});
-  document.getElementById('aartiMonthLabel').textContent = label;
-
-  const monthPrefix = viewYear+'-'+String(viewMonth+1).padStart(2,'0');
-  let monthCount = 0;
-  Object.keys(data.aarti).forEach(k=>{ if(k.startsWith(monthPrefix) && data.aarti[k]) monthCount++; });
-  document.getElementById('aartiMonthCount').textContent = monthCount;
-
-  const grid = document.getElementById('aartiDaysGrid');
-  grid.innerHTML = '';
-  const firstDow = new Date(viewYear, viewMonth, 1).getDay();
-  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
-  const todK = todayKey();
-
-  for(let i=0;i<firstDow;i++){
-    const empty = document.createElement('div');
-    empty.className='day empty';
-    grid.appendChild(empty);
-  }
-  for(let d=1; d<=daysInMonth; d++){
-    const key = viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    const attended = !!data.aarti[key];
-    const isFuture = key > todK;
-
-    const cell = document.createElement('div');
-    cell.className = 'day' + (key===todK?' today':'') + (attended?' full':'') + (isFuture?' future':'');
-    const clickAttr = isFuture ? '' : `onclick="toggleAartiDay('${key}')"`;
-    const content = attended ? '🪔' : d;
-    cell.innerHTML = `<div class="bead" ${clickAttr}>
-        <span class="num" style="${attended?'font-size:16px;':''}">${content}</span>
-      </div>`;
-    grid.appendChild(cell);
-  }
-}
-
-function formatReadingEntry(e){
-  return e.minutes > 0 ? `${e.pages}p, ${formatDuration(e.minutes)}` : `${e.pages} pages`;
-}
-
-/* ---------- Reading tab ---------- */
-function renderReadingTab(){
-  const now = new Date();
-  const key = todayKey();
-  document.getElementById('readingTodayDateLabel').textContent = now.toLocaleDateString(undefined,{ weekday:'long', month:'long', day:'numeric'});
-
-  const arr = data.reading[key] || [];
-  const todayPages = arr.reduce((s,e)=>s+e.pages,0);
-  const todayMinutes = arr.reduce((s,e)=>s+e.minutes,0);
-  document.getElementById('readingTodaySummary').textContent = arr.length
-    ? (todayMinutes > 0 ? `${todayPages} pages · ${formatDuration(todayMinutes)} today` : `${todayPages} pages today`)
-    : 'Nothing logged yet today';
-
-  const list = document.getElementById('readingTodayEntries');
-  list.innerHTML = arr.map((e,i)=>`
-    <div class="row"><span>${escapeHtml(e.book)} — ${formatReadingEntry(e)}</span><span class="del" onclick="deleteReadingEntry('${key}',${i})">remove</span></div>
-  `).join('');
-
-  let totalPages = 0, totalMinutes = 0;
-  Object.values(data.reading).forEach(dayArr => dayArr.forEach(e=>{ totalPages += e.pages; totalMinutes += e.minutes; }));
-  document.getElementById('readingTotalPages').textContent = totalPages;
-  document.getElementById('readingTotalTime').textContent = formatDuration(totalMinutes);
-
-  const streak = computeActivityStreak(data.reading);
-  document.getElementById('readingStreak').textContent = streak;
-  document.getElementById('readingBestStreak').textContent = computeActivityBestStreak(data.reading, streak);
-
-  renderReadingCalendar();
-}
-
-function renderReadingCalendar(){
-  const label = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined,{month:'long', year:'numeric'});
-  document.getElementById('readingMonthLabel').textContent = label;
-
-  const grid = document.getElementById('readingDaysGrid');
-  grid.innerHTML = '';
-  const firstDow = new Date(viewYear, viewMonth, 1).getDay();
-  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
-  const todK = todayKey();
-
-  for(let i=0;i<firstDow;i++){
-    const empty = document.createElement('div');
-    empty.className='day empty';
-    grid.appendChild(empty);
-  }
-  for(let d=1; d<=daysInMonth; d++){
-    const key = viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    const active = hasEntries(data.reading, key);
-    const isFuture = key > todK;
-
-    const cell = document.createElement('div');
-    cell.className = 'day' + (key===todK?' today':'') + (active?' full':'') + (isFuture?' future':'');
-    const clickAttr = isFuture ? '' : `onclick="openReadingModal('${key}')"`;
-    cell.innerHTML = `<div class="bead" ${clickAttr}><span class="num">${d}</span></div>`;
-    grid.appendChild(cell);
-  }
-}
-
-function openReadingModal(key){
-  if(key > todayKey()) return;
-  selectedReadingKey = key;
-  const d = new Date(key+'T00:00:00');
-  document.getElementById('readingModalDateLabel').textContent = d.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric', year:'numeric'});
-  renderReadingModalEntries();
-  document.getElementById('readingBookInput').value='';
-  document.getElementById('readingPagesInput').value='';
-  document.getElementById('readingMinutesInput').value='';
-  showModal('readingModal');
-}
-function renderReadingModalEntries(){
-  const arr = data.reading[selectedReadingKey] || [];
-  const list = document.getElementById('readingModalEntries');
-  if(arr.length===0){ list.innerHTML = '<div style="padding:8px 0;">No reading logged this day</div>'; return; }
-  list.innerHTML = arr.map((e,i)=>`
-    <div class="row"><span>${escapeHtml(e.book)} — ${formatReadingEntry(e)}</span><span class="del" onclick="deleteReadingEntry('${selectedReadingKey}',${i})">remove</span></div>
-  `).join('');
-}
-function readingAddEntry(){
-  const book = document.getElementById('readingBookInput').value.trim();
-  const pages = parseInt(document.getElementById('readingPagesInput').value,10) || 0;
-  const minutes = parseInt(document.getElementById('readingMinutesInput').value,10) || 0;
-  if(!book || pages<=0) return;
-  if(!data.reading[selectedReadingKey]) data.reading[selectedReadingKey] = [];
-  data.reading[selectedReadingKey].push({book, pages, minutes});
-  saveData();
-  renderAll();
-  document.getElementById('readingBookInput').value='';
-  document.getElementById('readingPagesInput').value='';
-  document.getElementById('readingMinutesInput').value='';
-  renderReadingModalEntries();
-}
-function deleteReadingEntry(key, idx){
-  data.reading[key].splice(idx,1);
-  if(data.reading[key].length===0) delete data.reading[key];
-  saveData();
-  renderAll();
-  if(document.getElementById('readingModal').classList.contains('show')) renderReadingModalEntries();
-}
-
-/* ---------- Listening tab ---------- */
-function renderListeningTab(){
-  const now = new Date();
-  const key = todayKey();
-  document.getElementById('listeningTodayDateLabel').textContent = now.toLocaleDateString(undefined,{ weekday:'long', month:'long', day:'numeric'});
-
-  const arr = data.listening[key] || [];
-  const todayMinutes = arr.reduce((s,e)=>s+e.minutes,0);
-  document.getElementById('listeningTodaySummary').textContent = arr.length
-    ? `${formatDuration(todayMinutes)} today`
-    : 'Nothing logged yet today';
-
-  const list = document.getElementById('listeningTodayEntries');
-  list.innerHTML = arr.map((e,i)=>`
-    <div class="row"><span>${escapeHtml(e.title)} — ${formatDuration(e.minutes)}</span><span class="del" onclick="deleteListeningEntry('${key}',${i})">remove</span></div>
-  `).join('');
-
-  let totalMinutes = 0, totalSessions = 0;
-  Object.values(data.listening).forEach(dayArr => dayArr.forEach(e=>{ totalMinutes += e.minutes; totalSessions++; }));
-  document.getElementById('listeningTotalTime').textContent = formatDuration(totalMinutes);
-  document.getElementById('listeningTotalSessions').textContent = totalSessions;
-
-  const streak = computeActivityStreak(data.listening);
-  document.getElementById('listeningStreak').textContent = streak;
-  document.getElementById('listeningBestStreak').textContent = computeActivityBestStreak(data.listening, streak);
-
-  renderListeningCalendar();
-}
-
-function renderListeningCalendar(){
-  const label = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined,{month:'long', year:'numeric'});
-  document.getElementById('listeningMonthLabel').textContent = label;
-
-  const grid = document.getElementById('listeningDaysGrid');
-  grid.innerHTML = '';
-  const firstDow = new Date(viewYear, viewMonth, 1).getDay();
-  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
-  const todK = todayKey();
-
-  for(let i=0;i<firstDow;i++){
-    const empty = document.createElement('div');
-    empty.className='day empty';
-    grid.appendChild(empty);
-  }
-  for(let d=1; d<=daysInMonth; d++){
-    const key = viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    const active = hasEntries(data.listening, key);
-    const isFuture = key > todK;
-
-    const cell = document.createElement('div');
-    cell.className = 'day' + (key===todK?' today':'') + (active?' full':'') + (isFuture?' future':'');
-    const clickAttr = isFuture ? '' : `onclick="openListeningModal('${key}')"`;
-    cell.innerHTML = `<div class="bead" ${clickAttr}><span class="num">${d}</span></div>`;
-    grid.appendChild(cell);
-  }
-}
-
-function openListeningModal(key){
-  if(key > todayKey()) return;
-  selectedListeningKey = key;
-  const d = new Date(key+'T00:00:00');
-  document.getElementById('listeningModalDateLabel').textContent = d.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric', year:'numeric'});
-  renderListeningModalEntries();
-  document.getElementById('listeningTitleInput').value='';
-  document.getElementById('listeningMinutesInput').value='';
-  showModal('listeningModal');
-}
-function renderListeningModalEntries(){
-  const arr = data.listening[selectedListeningKey] || [];
-  const list = document.getElementById('listeningModalEntries');
-  if(arr.length===0){ list.innerHTML = '<div style="padding:8px 0;">Nothing logged this day</div>'; return; }
-  list.innerHTML = arr.map((e,i)=>`
-    <div class="row"><span>${escapeHtml(e.title)} — ${formatDuration(e.minutes)}</span><span class="del" onclick="deleteListeningEntry('${selectedListeningKey}',${i})">remove</span></div>
-  `).join('');
-}
-function listeningAddEntry(){
-  const title = document.getElementById('listeningTitleInput').value.trim();
-  const minutes = parseInt(document.getElementById('listeningMinutesInput').value,10) || 0;
-  if(!title || minutes<=0) return;
-  if(!data.listening[selectedListeningKey]) data.listening[selectedListeningKey] = [];
-  data.listening[selectedListeningKey].push({title, minutes});
-  saveData();
-  renderAll();
-  document.getElementById('listeningTitleInput').value='';
-  document.getElementById('listeningMinutesInput').value='';
-  renderListeningModalEntries();
-}
-function deleteListeningEntry(key, idx){
-  data.listening[key].splice(idx,1);
-  if(data.listening[key].length===0) delete data.listening[key];
-  saveData();
-  renderAll();
-  if(document.getElementById('listeningModal').classList.contains('show')) renderListeningModalEntries();
-}
-
-function addMala(n){
-  const key = todayKey();
-  const prevTotal = dayTotal(key);
-  if(!data.entries[key]) data.entries[key] = [];
-  data.entries[key].push(n);
-  saveData();
-  renderAll();
-  if(prevTotal < getCurrentTarget() && dayTotal(key) >= getCurrentTarget()){
-    celebrate();
-  }
-}
-function deleteEntry(key, idx){
-  data.entries[key].splice(idx,1);
-  if(data.entries[key].length===0) delete data.entries[key];
-  saveData();
-  renderAll();
-  if(document.getElementById('dayModal').classList.contains('show')) openDayModal(key);
-}
-
-function openCustomAdd(){
-  document.getElementById('customInput').value='';
-  showModal('customModal');
-}
-function submitCustomAdd(){
-  const v = parseInt(document.getElementById('customInput').value,10);
-  if(v>0){ addMala(v); }
-  closeModal('customModal');
-}
-
-/* Backlog: running deficit against the BASIC target only, scoped to a single
-   calendar month — it resets at the start of each month rather than
-   carrying over from prior months. Counts from day 1 of that month through
-   TODAY (live, using today's current running total) if viewing the current
-   month, or through the month's last day if viewing a past month. Future
-   months return 0. Never goes below zero — extra malas beyond what's needed
-   to clear the backlog don't bank forward as credit for future days; each
-   day is still judged fresh against the full basic target. */
-function computeMonthlyBacklog(year, month){
-  const monthStart = new Date(year, month, 1);
-  const now = new Date();
-  now.setHours(0,0,0,0);
-  const isCurrentMonth = (year === now.getFullYear() && month === now.getMonth());
-
-  let endBoundary;
-  if(isCurrentMonth){
-    endBoundary = new Date(now); // include today's current running total, live
-  } else {
-    endBoundary = new Date(year, month+1, 0); // last day of that month
-  }
-  if(monthStart > endBoundary) return 0;
-
-  let backlog = 0;
-  let cursor = new Date(monthStart);
-  while(cursor <= endBoundary){
-    const key = dateKey(cursor);
-    const total = dayTotal(key);
-    backlog = Math.max(0, backlog + data.basicTarget - total);
-    cursor.setDate(cursor.getDate()+1);
-  }
-  return backlog;
-}
-
-/* ---------- Stats ---------- */
-function renderStats(){
-  let total = 0;
-  Object.values(data.entries).forEach(arr=> total += arr.reduce((a,b)=>a+b,0));
-  document.getElementById('statTotal').textContent = total;
-
-  // this week: last 7 days including today
-  let weekTotal = 0;
-  for(let i=0;i<7;i++){
-    const d = new Date();
-    d.setDate(d.getDate()-i);
-    weekTotal += dayTotal(dateKey(d));
-  }
-  document.getElementById('statWeek').textContent = weekTotal;
-
-  // current streak: count back from today (or yesterday if today incomplete)
-  let streak = 0;
-  let cursor = new Date();
-  // if today isn't yet at target, start counting from yesterday
-  if(dayTotal(dateKey(cursor)) < getCurrentTarget()){
-    cursor.setDate(cursor.getDate()-1);
-  }
-  while(dayTotal(dateKey(cursor)) >= getCurrentTarget()){
-    streak++;
-    cursor.setDate(cursor.getDate()-1);
-  }
-  document.getElementById('statStreak').textContent = streak;
-
-  // longest streak ever, scanning all recorded dates
-  const keys = Object.keys(data.entries).filter(k=>dayTotal(k)>=getCurrentTarget()).sort();
-  let best = 0, run = 0, prev = null;
-  keys.forEach(k=>{
-    const d = new Date(k+'T00:00:00');
-    if(prev){
-      const diff = Math.round((d-prev)/86400000);
-      run = diff===1 ? run+1 : 1;
-    } else { run = 1; }
-    best = Math.max(best,run);
-    prev = d;
-  });
-  document.getElementById('statBest').textContent = Math.max(best, streak);
-}
-
-/* ---------- Calendar ---------- */
-function changeMonth(delta){
-  viewMonth += delta;
-  if(viewMonth<0){ viewMonth=11; viewYear--; }
-  if(viewMonth>11){ viewMonth=0; viewYear++; }
-  renderCalendar();
-  renderAartiTab();
-  renderReadingTab();
-  renderListeningTab();
-}
-
-function renderCalendar(){
-  const label = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined,{month:'long', year:'numeric'});
-  document.getElementById('monthLabel').textContent = label;
-
-  const monthPrefix = viewYear+'-'+String(viewMonth+1).padStart(2,'0');
-  let monthTotal = 0;
-  Object.keys(data.entries).forEach(k=>{
-    if(k.startsWith(monthPrefix)) monthTotal += dayTotal(k);
-  });
-  document.getElementById('monthTotalLabel').textContent = monthTotal + ' malas this month';
-
-  const monthBacklog = computeMonthlyBacklog(viewYear, viewMonth);
-  document.getElementById('monthBacklogLabel').textContent = monthBacklog > 0
-    ? `Malas Due: ${monthBacklog}`
-    : 'Malas Due: 0 — caught up';
-
-  const grid = document.getElementById('daysGrid');
-  grid.innerHTML = '';
-  const firstDow = new Date(viewYear, viewMonth, 1).getDay();
-  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
-  const todK = todayKey();
-
-  for(let i=0;i<firstDow;i++){
-    const empty = document.createElement('div');
-    empty.className='day empty';
-    grid.appendChild(empty);
-  }
-  for(let d=1; d<=daysInMonth; d++){
-    const key = viewYear+'-'+String(viewMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-    const total = dayTotal(key);
-    const pct = Math.min(1, total/getCurrentTarget())*100;
-    const full = total >= getCurrentTarget() && total > 0;
-    const isFuture = key > todK;
-
-    const cell = document.createElement('div');
-    cell.className = 'day' + (key===todK?' today':'') + (full?' full':'') + (isFuture?' future':'');
-    const clickAttr = isFuture ? '' : `onclick="openDayModal('${key}')"`;
-    cell.innerHTML = `<div class="bead" ${clickAttr}>
-        <div class="fill" style="height:${full?0:pct}%;"></div>
-        <span class="num">${d}</span>
-      </div>`;
-    grid.appendChild(cell);
-  }
-}
-
-/* ---------- Day modal ---------- */
-function openDayModal(key){
-  if(key > todayKey()) return; // safety guard: never allow future dates
-  selectedDateKey = key;
-  const d = new Date(key+'T00:00:00');
-  document.getElementById('modalDateLabel').textContent = d.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric', year:'numeric'});
-  renderModalEntries();
-  document.getElementById('modalCustomInput').value='';
-  showModal('dayModal');
-}
-function renderModalEntries(){
-  const arr = data.entries[selectedDateKey] || [];
-  const list = document.getElementById('modalEntries');
-  const total = arr.reduce((a,b)=>a+b,0);
-  let html = `<div class="row" style="font-weight:700;"><span>Total</span><span>${total} / ${getCurrentTarget()}</span></div>`;
-  if(arr.length===0){ html += '<div style="padding:8px 0;">No malas logged this day</div>'; }
-  else{
-    html += arr.map((v,i)=>`<div class="row"><span>${v} malas</span><span class="del" onclick="deleteEntry('${selectedDateKey}',${i})">remove</span></div>`).join('');
-  }
-  list.innerHTML = html;
-}
-function modalAddCustom(){
-  const v = parseInt(document.getElementById('modalCustomInput').value,10);
-  if(v>0){
-    const prevTotal = dayTotal(selectedDateKey);
-    if(!data.entries[selectedDateKey]) data.entries[selectedDateKey]=[];
-    data.entries[selectedDateKey].push(v);
-    saveData();
-    renderAll();
-    document.getElementById('modalCustomInput').value='';
-    closeModal('dayModal');
-    if(selectedDateKey === todayKey() && prevTotal < getCurrentTarget() && dayTotal(selectedDateKey) >= getCurrentTarget()){
-      celebrate();
-    }
-  }
-}
-
-/* ---------- Settings ---------- */
-function openSettings(){ showModal('settingsModal'); }
-function saveTarget(){
-  const b = parseInt(document.getElementById('basicTargetInput').value,10);
-  const s = parseInt(document.getElementById('specialTargetInput').value,10);
-  if(b>0) data.basicTarget = b;
-  if(s>0) data.specialTarget = s;
-  saveData();
-  renderAll();
-  closeModal('settingsModal');
-}
-
-/* ---------- Modal helpers ---------- */
-function showModal(id){ document.getElementById(id).classList.add('show'); }
-function closeModal(id){ document.getElementById(id).classList.remove('show'); }
-
-/* ---------- Celebration ---------- */
 function celebrate(){
-  const banner = document.getElementById('congratsBanner');
-  banner.classList.add('show');
-  setTimeout(()=> banner.classList.remove('show'), 2400);
+  snack(`Target reached · ${dayTotal(todayKey())} malas today`);
+  const app = $('app');
+  for(let i=0;i<20;i++) setTimeout(()=>{
+    const el = document.createElement('div'); el.className = 'feather'; el.textContent = Math.random() < .8 ? '🪶' : '✨';
+    el.style.left = Math.random()*100 + '%'; el.style.setProperty('--dx', (Math.random()*140-70)+'px');
+    el.style.setProperty('--rot', (Math.random()>.5?'':'-') + (300+Math.random()*300) + 'deg');
+    el.style.animationDuration = (2.6 + Math.random()*1.6) + 's';
+    app.appendChild(el); el.addEventListener('animationend', ()=>el.remove());
+  }, i*60);
+}
 
-  const symbols = ['🪶','🪶','🪶','🪶','✨'];
-  const count = 22;
-  for(let i=0;i<count;i++){
-    setTimeout(()=>{
-      const el = document.createElement('div');
-      el.className = 'feather';
-      el.textContent = symbols[Math.floor(Math.random()*symbols.length)];
-      const startX = Math.random()*100;
-      const drift = (Math.random()*160-80) + 'px';
-      const spin = (Math.random()>0.5 ? '' : '-') + (300+Math.random()*300) + 'deg';
-      const duration = 2.6 + Math.random()*1.8;
-      el.style.left = startX + 'vw';
-      el.style.setProperty('--drift', drift);
-      el.style.setProperty('--spin', spin);
-      el.style.animationDuration = duration + 's';
-      document.body.appendChild(el);
-      el.addEventListener('animationend', ()=> el.remove());
-    }, i*60);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) { $('menu').classList.remove('on'); return; }
+  const a = b.dataset.act, v = b.dataset.v;
+  if(a!=='menu') $('menu').classList.remove('on');
+  if(a==='nav'){
+    tab = v;
+    document.querySelectorAll('.nav-i').forEach(n => n.classList.toggle('on', n.dataset.v===v));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id==='p-'+v));
+    $('main').scrollTop = 0; renderAll();
   }
-}
+  else if(a==='add') addMala(todayKey(), +v);
+  else if(a==='custom') customSheet();
+  else if(a==='mode'){ data.useSpecial = v==='special'; renderAll(); }
+  else if(a==='month'){ viewMonth += +v; if(viewMonth<0){viewMonth=11;viewYear--;} if(viewMonth>11){viewMonth=0;viewYear++;} renderAll(); }
+  else if(a==='day'){
+    const kind = b.dataset.kind, k = b.dataset.k;
+    if(kind==='mala') malaDaySheet(k);
+    else if(kind==='aarti'){ data.aarti[k] = !data.aarti[k]; renderAll(); }
+    else activitySheet(kind, k);
+  }
+  else if(a==='aarti-today'){ const k = todayKey(); data.aarti[k] = !data.aarti[k]; renderAll(); if(data.aarti[k]) snack('Aarti marked for today', 'local_fire_department'); }
+  else if(a==='del'){
+    const kind = b.dataset.kind, k = b.dataset.k, i = +b.dataset.i;
+    const store = kind==='mala' ? data.entries : data[kind];
+    store[k].splice(i,1); if(!store[k].length) delete store[k];
+    renderAll(); refreshSheet();
+  }
+  else if(a==='fab') activitySheet(tab, todayKey());
+  else if(a==='menu'){ e.stopPropagation(); $('menu').classList.toggle('on'); }
+  else if(a==='targets') targetsSheet();
+  else if(a==='backup'){ if(v==='export') exportData(); else { const f = $('importFile'); f.value = ''; f.click(); } }
+  else if(a==='restore'){ if(pendingImport){ data = pendingImport; pendingImport = null; closeSheet(); renderAll(); snack('Backup restored', 'check_circle'); } }
+  else if(a==='about') aboutSheet();
+  else if(a==='close') closeSheet();
+});
 
-/* ---------- Backup / Restore ---------- */
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target.dataset.form, ctx = sheetCtx; if(!ctx) return;
+  const num = id => parseInt(($(id)||{}).value, 10) || 0;
+  if(f==='mala'){
+    const n = num('fMala'); if(n<=0) return;
+    if(ctx.closeOnAdd){ closeSheet(); addMala(ctx.k, n); } else { addMala(ctx.k, n); refreshSheet(); }
+  } else if(f==='reading'){
+    const book = $('fBook').value.trim(), pages = num('fPages'); if(!book || pages<=0) return;
+    (data.reading[ctx.k] = data.reading[ctx.k] || []).push({book, pages, minutes:num('fMins')}); renderAll(); refreshSheet();
+  } else if(f==='listening'){
+    const title = $('fTitle').value.trim(), minutes = num('fMins'); if(!title || minutes<=0) return;
+    (data.listening[ctx.k] = data.listening[ctx.k] || []).push({title, minutes}); renderAll(); refreshSheet();
+  } else if(f==='targets'){
+    const b = num('fBasic'), s = num('fSpecial'); if(b>0) data.basicTarget = b; if(s>0) data.specialTarget = s;
+    closeSheet(); renderAll(); snack('Targets saved', 'check_circle');
+  }
+});
+
+$('main').addEventListener('scroll', () => $('topbar').classList.toggle('scrolled', $('main').scrollTop > 4));
+
+/* ---------- Backup ---------- */
+let pendingImport = null;
 function exportData(){
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  const stamp = todayKey();
-  a.href = url;
-  a.download = `mala-tracker-backup-${stamp}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob), link = document.createElement('a');
+  link.href = url; link.download = `mala-tracker-backup-${todayKey()}.json`;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  snack('Backup file saved', 'download_done');
 }
-
-function importData(event){
-  const file = event.target.files[0];
-  if(!file) return;
+$('importFile').addEventListener('change', e => {
+  const file = e.target.files[0]; if(!file) return;
   const reader = new FileReader();
-  reader.onload = function(e){
+  reader.onload = ev => {
     try{
-      const imported = JSON.parse(e.target.result);
-      if(typeof imported !== 'object' || imported === null){
-        alert('This file doesn\'t look like a valid backup.');
-        return;
-      }
-      const proceed = confirm('This will replace all current data on this device with the backup file. Continue?');
-      if(!proceed) return;
-
-      data = {
-        entries: imported.entries || {},
-        basicTarget: imported.basicTarget || 16,
-        specialTarget: imported.specialTarget || 24,
-        useSpecial: !!imported.useSpecial,
-        aarti: imported.aarti || {},
-        reading: imported.reading || {},
-        listening: imported.listening || {}
-      };
-      saveData();
-      renderAll();
-      alert('Backup restored successfully.');
-    }catch(err){
-      alert('Could not read this file — make sure it\'s an exported Mala Tracker backup.');
-    }
-    event.target.value = ''; // reset so the same file can be re-selected later if needed
+      const im = JSON.parse(ev.target.result);
+      if(typeof im !== 'object' || im === null) throw new Error('bad');
+      pendingImport = { entries: im.entries || {}, basicTarget: im.basicTarget || 16, specialTarget: im.specialTarget || 24,
+        useSpecial: !!im.useSpecial, aarti: im.aarti || {}, reading: im.reading || {}, listening: im.listening || {} };
+      openSheet(`<h2>Restore this backup?</h2>
+        <div class="sub">This replaces all malas, aarti, reading and listening on this phone with the backup file <b>${esc(file.name)}</b>.</div>
+        <div class="actions"><button class="btn text" data-act="close">Cancel</button><button class="btn filled sm" data-act="restore">Replace data</button></div>`, { kind:'import' });
+    }catch(err){ snack('This file is not a Mala Tracker backup', 'error'); }
   };
   reader.readAsText(file);
+});
+function aboutSheet(){
+  openSheet(`<div class="about"><div class="seal">D</div><h2>Mala Tracker</h2><span class="sig">by Dhruva</span>
+    <div class="muted">A daily tracker for japa malas, aarti, reading and listening.</div>
+    <div class="ver">${APP_VERSION}</div></div>`, { kind:'about' });
 }
 
-init();
+/* ---------- Day change ---------- */
+function startDayWatcher(){
+  const check = () => {
+    const k = todayKey();
+    if(k !== currentDayKey){ currentDayKey = k; const n = new Date(); viewYear = n.getFullYear(); viewMonth = n.getMonth(); renderAll(); }
+  };
+  setInterval(check, 30000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) check(); });
+  window.addEventListener('focus', check);
+}
+
+/* ---------- Start ---------- */
+(function(){ const n = new Date(); viewYear = n.getFullYear(); viewMonth = n.getMonth(); currentDayKey = todayKey(); renderAll(); startDayWatcher(); })();
 
 if('serviceWorker' in navigator){
-  window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-  });
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
-
 </script>
 </body>
 </html>

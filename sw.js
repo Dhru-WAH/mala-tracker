@@ -1,5 +1,6 @@
-const CACHE_NAME = 'mala-tracker-v2'; // bump this version string whenever you update the app
+const CACHE_NAME = 'mala-tracker-v3'; // bump this version string whenever you update the app
 const FILES_TO_CACHE = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
+const FONT_CACHE = 'mala-tracker-fonts-v1';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -11,7 +12,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== FONT_CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -19,9 +20,20 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  const url = new URL(req.url);
   const isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
 
-  if (isHTML) {
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    // Fonts and icons: serve from cache, refresh in the background, so the app looks right offline.
+    event.respondWith(
+      caches.open(FONT_CACHE).then((cache) =>
+        cache.match(req).then((cached) => {
+          const network = fetch(req).then((res) => { cache.put(req, res.clone()); return res; }).catch(() => cached);
+          return cached || network;
+        })
+      )
+    );
+  } else if (isHTML) {
     // Network-first: always try to get the latest version; fall back to cache if offline.
     event.respondWith(
       fetch(req)
