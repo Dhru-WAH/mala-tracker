@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" id="themeColor" content="#f9f9ff">
+<meta name="color-scheme" content="light dark">
 <script>
   // Light by default; dark only when chosen in the menu. Set before the page paints to avoid a flash.
   try{ if(localStorage.getItem('malaTrackerTheme') === 'dark'){ document.documentElement.setAttribute('data-theme','dark'); document.getElementById('themeColor').content = '#111318'; } }catch(e){}
@@ -22,7 +23,9 @@
   --sig:#A8844C;
   --font:"Google Sans Flex","Google Sans",Roboto,system-ui,sans-serif;
   --sig-font:"Cormorant Garamond","Cormorant",Georgia,serif;
-  color-scheme: light;
+  /* The root says it supports light and dark, so Chrome's "dark theme for websites" leaves the page alone.
+     The app's own light or dark palette (menu switch) decides the colors. */
+  color-scheme: light dark;
 }
 :root[data-theme="dark"]{
   --primary:#a7c8ff; --on-primary:#03305f; --primary-container:#244777; --on-primary-container:#d5e3ff; --secondary:#bdc7dc; --secondary-container:#3d4758; --on-secondary-container:#d9e3f8; --tertiary:#dbbde2; --tertiary-container:#553e5d; --on-tertiary-container:#f8d8fe; --surface:#111318; --surface-container-lowest:#0c0e13; --surface-container-low:#191c20; --surface-container:#1d2024; --surface-container-high:#282a2f; --surface-container-highest:#32353a; --on-surface:#e1e2e9; --on-surface-variant:#c4c6cf; --outline:#8e9199; --outline-variant:#43474e; --inverse-surface:#e1e2e9; --inverse-on-surface:#2e3035; --inverse-primary:#3e5f90; --error:#ffb4ab; --gold:#f8a753; --on-gold:#3b1f00; --gold-container:#6a3c00; --on-gold-container:#ffdcbe; --gold-strong:#ffb871;
@@ -286,7 +289,7 @@ main::-webkit-scrollbar{ display:none; }
 <script>
 /* ---------- Data (same shape and storage rules as the shipping app) ---------- */
 const STORAGE_KEY = 'malaTrackerData';
-const APP_VERSION = 'Version 5.1 · December 2026';
+const APP_VERSION = 'Version 5.2 · December 2026';
 function loadData(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
