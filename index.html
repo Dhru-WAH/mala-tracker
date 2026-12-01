@@ -289,7 +289,7 @@ main::-webkit-scrollbar{ display:none; }
 <script>
 /* ---------- Data (same shape and storage rules as the shipping app) ---------- */
 const STORAGE_KEY = 'malaTrackerData';
-const APP_VERSION = 'Version 5.3 · December 2026';
+const APP_VERSION = 'Version 5.4 · December 2026';
 function loadData(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -382,7 +382,6 @@ function renderMala(){
   const tk = todayKey(), total = dayTotal(tk), tg = target(), p = Math.min(1, total/tg);
   const r = 84, C = 2*Math.PI*r, gap = p>0 && p<1 ? 22 : 0, len = p*C;
   const trackLen = Math.max(0, C - len - 2*gap);
-  const arr = data.entries[tk] || [];
   const left = tg - total;
   let all = 0; Object.values(data.entries).forEach(a => all += a.reduce((x,y)=>x+y,0));
   let week = 0; for(let i=0;i<7;i++){ const d = new Date(); d.setDate(d.getDate()-i); week += dayTotal(dateKey(d)); }
@@ -412,11 +411,10 @@ function renderMala(){
     <div class="ring-sub">${left > 0 ? `${left} more to reach today's target` : `Target reached${-left>0 ? ` · ${-left} extra` : ''}`}</div>
     <div class="btn-group">
       <button class="btn filled" data-act="add" data-v="1">+1</button>
-      <button class="btn tonal" data-act="add" data-v="5">+5</button>
+      <button class="btn tonal" data-act="add" data-v="4">+4</button>
       <button class="btn tonal" data-act="add" data-v="16">+16</button>
       <button class="btn outlined" data-act="custom" aria-label="Add a custom number"><span class="ms">edit</span></button>
     </div>
-    <div class="chips">${arr.length ? arr.map((v,i)=>`<span class="chip num">${v} mala${v===1?'':'s'}<button data-act="del" data-kind="mala" data-k="${tk}" data-i="${i}" aria-label="Remove ${v} malas"><span class="ms">close</span></button></span>`).join('') : '<span class="body-s">No malas logged yet today</span>'}</div>
   </div>
   <div class="stats">
     ${stat('all_inclusive', all.toLocaleString(), 'Total malas')}

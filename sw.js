@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mala-tracker-v6'; // bump this version string whenever you update the app
+const CACHE_NAME = 'mala-tracker-v7'; // bump this version string whenever you update the app
 const FILES_TO_CACHE = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 const FONT_CACHE = 'mala-tracker-fonts-v1';
 
