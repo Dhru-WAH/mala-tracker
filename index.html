@@ -289,7 +289,7 @@ main::-webkit-scrollbar{ display:none; }
 <script>
 /* ---------- Data (same shape and storage rules as the shipping app) ---------- */
 const STORAGE_KEY = 'malaTrackerData';
-const APP_VERSION = 'Version 5.2 · December 2026';
+const APP_VERSION = 'Version 5.3 · December 2026';
 function loadData(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -679,7 +679,15 @@ function startDayWatcher(){
 (function(){ const n = new Date(); viewYear = n.getFullYear(); viewMonth = n.getMonth(); currentDayKey = todayKey(); renderAll(); startDayWatcher(); })();
 
 if('serviceWorker' in navigator){
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  // When an update installs, reload once so the new version shows straight away.
+  let hadController = !!navigator.serviceWorker.controller, reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(hadController && !reloaded){ reloaded = true; location.reload(); }
+    hadController = true;
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => reg.update()).catch(()=>{});
+  });
 }
 </script>
 </body>

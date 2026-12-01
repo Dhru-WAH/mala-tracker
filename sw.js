@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mala-tracker-v5'; // bump this version string whenever you update the app
+const CACHE_NAME = 'mala-tracker-v6'; // bump this version string whenever you update the app
 const FILES_TO_CACHE = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 const FONT_CACHE = 'mala-tracker-fonts-v1';
 
@@ -34,9 +34,10 @@ self.addEventListener('fetch', (event) => {
       )
     );
   } else if (isHTML) {
-    // Network-first: always try to get the latest version; fall back to cache if offline.
+    // Network-first: always get the latest version; fall back to cache if offline.
+    // no-store skips the browser's HTTP cache (GitHub Pages sends max-age=600), so updates show up at once.
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-store', credentials: 'same-origin' })
         .then((res) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(req, res.clone()));
           return res;
