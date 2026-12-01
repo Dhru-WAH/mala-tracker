@@ -6,14 +6,17 @@
 <title>Mala Tracker</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#f9f9ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="themeColor" content="#f9f9ff">
+<script>
+  // Light by default; dark only when chosen in the menu. Set before the page paints to avoid a flash.
+  try{ if(localStorage.getItem('malaTrackerTheme') === 'dark'){ document.documentElement.setAttribute('data-theme','dark'); document.getElementById('themeColor').content = '#111318'; } }catch(e){}
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block">
 <style>
 /* Material 3 tonal-spot scheme generated from the Peacock seed #1F3A5F with Google's material-color-utilities.
-   Gold is the app's #C9932E harmonized to the seed. Dark values follow the phone's dark theme. */
+   Gold is the app's #C9932E harmonized to the seed. Dark values apply when the user turns on Dark theme in the menu. */
 :root{
   --primary:#3e5f90; --on-primary:#ffffff; --primary-container:#d5e3ff; --on-primary-container:#244777; --secondary:#555f71; --secondary-container:#d9e3f8; --on-secondary-container:#3d4758; --tertiary:#6e5676; --tertiary-container:#f8d8fe; --on-tertiary-container:#553e5d; --surface:#f9f9ff; --surface-container-lowest:#ffffff; --surface-container-low:#f3f3fa; --surface-container:#ededf4; --surface-container-high:#e7e8ee; --surface-container-highest:#e1e2e9; --on-surface:#191c20; --on-surface-variant:#43474e; --outline:#74777f; --outline-variant:#c4c6cf; --inverse-surface:#2e3035; --inverse-on-surface:#f0f0f7; --inverse-primary:#a7c8ff; --error:#ba1a1a; --gold:#f8a753; --on-gold:#3b1f00; --gold-container:#ffdcbe; --on-gold-container:#2d1600; --gold-strong:#9b5b05;
   --sig:#A8844C;
@@ -21,11 +24,11 @@
   --sig-font:"Cormorant Garamond","Cormorant",Georgia,serif;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark){ :root{
+:root[data-theme="dark"]{
   --primary:#a7c8ff; --on-primary:#03305f; --primary-container:#244777; --on-primary-container:#d5e3ff; --secondary:#bdc7dc; --secondary-container:#3d4758; --on-secondary-container:#d9e3f8; --tertiary:#dbbde2; --tertiary-container:#553e5d; --on-tertiary-container:#f8d8fe; --surface:#111318; --surface-container-lowest:#0c0e13; --surface-container-low:#191c20; --surface-container:#1d2024; --surface-container-high:#282a2f; --surface-container-highest:#32353a; --on-surface:#e1e2e9; --on-surface-variant:#c4c6cf; --outline:#8e9199; --outline-variant:#43474e; --inverse-surface:#e1e2e9; --inverse-on-surface:#2e3035; --inverse-primary:#3e5f90; --error:#ffb4ab; --gold:#f8a753; --on-gold:#3b1f00; --gold-container:#6a3c00; --on-gold-container:#ffdcbe; --gold-strong:#ffb871;
   --sig:#C9A66B;
   color-scheme: dark;
-} }
+}
 *{ box-sizing:border-box; }
 html,body{ height:100%; margin:0; }
 body{ background:var(--surface); color:var(--on-surface); font-family:var(--font); font-size:14px; line-height:20px;
@@ -219,6 +222,13 @@ main::-webkit-scrollbar{ display:none; }
 .menu button{ width:100%; height:48px; display:flex; align-items:center; gap:12px; padding:0 16px; font-size:14px; text-align:left; }
 .menu button .ms{ font-size:22px; color:var(--on-surface-variant); }
 .menu button:hover{ background:color-mix(in srgb, var(--on-surface) 8%, transparent); }
+.menu button .grow{ flex:1; }
+.switch{ flex:none; width:44px; height:26px; border-radius:13px; border:2px solid var(--outline); background:var(--surface-container-highest);
+  position:relative; transition:background-color .2s, border-color .2s; }
+.switch::after{ content:""; position:absolute; top:50%; left:4px; width:14px; height:14px; border-radius:50%; background:var(--outline);
+  transform:translateY(-50%); transition:all .2s cubic-bezier(.2,0,0,1); }
+.switch.on{ background:var(--primary); border-color:var(--primary); }
+.switch.on::after{ left:20px; width:18px; height:18px; background:var(--on-primary); }
 .menu hr{ border:0; border-top:1px solid var(--outline-variant); margin:8px 0; }
 .snack{ position:absolute; left:12px; right:12px; bottom:100px; min-height:48px; padding:12px 16px; border-radius:6px; z-index:20;
   background:var(--inverse-surface); color:var(--inverse-on-surface); display:flex; align-items:center; gap:8px;
@@ -258,6 +268,8 @@ main::-webkit-scrollbar{ display:none; }
   </nav>
 
   <div class="menu" id="menu">
+    <button data-act="theme" role="switch" aria-checked="false" id="themeBtn"><span class="ms">dark_mode</span><span class="grow">Dark theme</span><span class="switch" id="themeSwitch"></span></button>
+    <hr>
     <button data-act="targets"><span class="ms">tune</span>Daily targets</button>
     <hr>
     <button data-act="backup" data-v="export"><span class="ms">download</span>Export backup</button>
@@ -274,7 +286,7 @@ main::-webkit-scrollbar{ display:none; }
 <script>
 /* ---------- Data (same shape and storage rules as the shipping app) ---------- */
 const STORAGE_KEY = 'malaTrackerData';
-const APP_VERSION = 'Version 5 · December 2026';
+const APP_VERSION = 'Version 5.1 · December 2026';
 function loadData(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -581,6 +593,7 @@ document.addEventListener('click', e => {
   else if(a==='backup'){ if(v==='export') exportData(); else { const f = $('importFile'); f.value = ''; f.click(); } }
   else if(a==='restore'){ if(pendingImport){ data = pendingImport; pendingImport = null; closeSheet(); renderAll(); snack('Backup restored', 'check_circle'); } }
   else if(a==='about') aboutSheet();
+  else if(a==='theme') setDarkTheme(document.documentElement.getAttribute('data-theme') !== 'dark');
   else if(a==='close') closeSheet();
 });
 
@@ -636,6 +649,17 @@ function aboutSheet(){
     <div class="muted">A daily tracker for japa malas, aarti, reading and listening.</div>
     <div class="ver">${APP_VERSION}</div></div>`, { kind:'about' });
 }
+
+/* ---------- Light / dark theme (light by default, kept outside backups) ---------- */
+function setDarkTheme(dark, silent){
+  const root = document.documentElement;
+  if(dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+  $('themeColor').content = dark ? '#111318' : '#f9f9ff';
+  $('themeSwitch').classList.toggle('on', dark);
+  $('themeBtn').setAttribute('aria-checked', dark ? 'true' : 'false');
+  if(!silent){ try{ localStorage.setItem('malaTrackerTheme', dark ? 'dark' : 'light'); }catch(e){} }
+}
+setDarkTheme(document.documentElement.getAttribute('data-theme') === 'dark', true);
 
 /* ---------- Day change ---------- */
 function startDayWatcher(){
